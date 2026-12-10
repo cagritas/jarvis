@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -123,3 +124,18 @@ async def test_fast_model_routing_and_primary_fallback(tmp_path: Path) -> None:
     assert "<think>" not in out2.response_text
     assert any(e.event_type == SynapseEventType.THOUGHT_STEP and "Derin analiz" in str(e.payload.get("text")) for e in events)
     await loop.close()
+
+
+def test_semantic_version_sync() -> None:
+    import brain
+
+    pyproject_path = Path(__file__).resolve().parents[1] / "pyproject.toml"
+    pyproject = tomllib.loads(pyproject_path.read_text(encoding="utf-8"))
+    assert brain.__version__ == pyproject["project"]["version"]
+
+    repo_root = Path(__file__).resolve().parents[2]
+    version_file = repo_root / "VERSION"
+    changelog_file = repo_root / "CHANGELOG.md"
+    if version_file.exists() and changelog_file.exists():
+        assert version_file.read_text(encoding="utf-8").strip() == brain.__version__
+        assert f"## [{brain.__version__}]" in changelog_file.read_text(encoding="utf-8")

@@ -1,3 +1,3 @@
-"""JARVIS 32 GB Local Brain package (Brain v3.0)."""
+"""JARVIS 32 GB Local Dual-LLM Engineering Brain package."""
 
-__version__ = "3.0.0"
+__version__ = "4.5.0"

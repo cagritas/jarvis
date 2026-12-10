@@ -1,4 +1,4 @@
-"""FastAPI + SynapseBus real-time WebSocket, Voice Engine (/ws/voice), & REST server for JARVIS Brain v3.2."""
+"""FastAPI + SynapseBus real-time WebSocket, Voice Engine (/ws/voice), & REST server for JARVIS Brain."""
 
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from brain import __version__
 from brain.api.protocol import (
     ApprovalResolutionPayload,
     ChatRequest,
@@ -274,7 +275,7 @@ def create_app(settings: BrainSettings | None = None) -> FastAPI:
         finally:
             await runtime.stop()
 
-    app = FastAPI(title="JARVIS Brain v4.1", version="4.1.0", lifespan=lifespan)
+    app = FastAPI(title=f"JARVIS Brain v{__version__}", version=__version__, lifespan=lifespan)
     app.state.runtime = runtime
 
     @app.middleware("http")
@@ -322,6 +323,7 @@ def create_app(settings: BrainSettings | None = None) -> FastAPI:
 
         return {
             "status": "ok",
+            "version": __version__,
             "ai_mode": cfg.ai_mode,
             "models": {
                 "primary": cfg.llm_model_name,

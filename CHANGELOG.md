@@ -1,0 +1,98 @@
+# Changelog
+
+All notable changes to **J.A.R.V.I.S.** are documented in this file.
+
+The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
+
+---
+
+## [Unreleased]
+
+### Planned (Phase 4 — Local AI Software Company)
+- Autonomous multi-agent engineering workflow (`brain/company/` — `Architect -> Coder -> QA Auto-Fix -> Reviewer`).
+- AST-indexed repository structural map (`code_intel`) to keep large codebases within the local context budget.
+- Isolated `git worktree` + `bubblewrap` execution sandbox for automated multi-file test & lint verification.
+
+---
+
+## [4.5.0] - 2026-12-10
+
+Dual-LLM Local Engineering Fleet & 13-Run Empirical Tournament
+
+### Added
+- **7-Dimension Reproducible LLM Benchmark Harness** ([`infra/brain_stack/bench_models.py`](infra/brain_stack/bench_models.py)): Automated evaluation suite scoring KV-cache speed (`B1`), executable `AsyncTaskDAG` generation (`B2`), security & logic bugfixing (`B3`), native tool calling (`B4`), architect JSON planning (`B5`), Turkish constrained reasoning (`B6`), and ~18K-token cross-file needle detection (`B7`).
+- **Co-Resident Fast Reflex & Log-Compression Sidecar** ([`infra/brain_stack/systemd/jarvis-fast-llm.service`](infra/brain_stack/systemd/jarvis-fast-llm.service)): Always-on `Qwen3-1.7B-Q4_K_M` instance on Vulkan `port 8084` achieving `173.9 ms` cold TTFT and `17.75–18.45 tok/s`, powering `ExecutiveLoop.compress_text_fast()` and Gear-1 low-latency replies with seamless automatic fallback to the primary model ([`brain/tests/test_model_foundation.py`](brain/tests/test_model_foundation.py)).
+- **Comprehensive Portfolio Documentation & Release Tooling**: Added [`README.md`](README.md), [`ROADMAP.md`](ROADMAP.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/MODEL_BENCHMARK_REPORT.md`](docs/MODEL_BENCHMARK_REPORT.md), [`docs/ANDROID_OPENGL_HUD.md`](docs/ANDROID_OPENGL_HUD.md), [`docs/HARDWARE_AND_CASE.md`](docs/HARDWARE_AND_CASE.md), [`docs/VOICE_AND_BIOMETRICS.md`](docs/VOICE_AND_BIOMETRICS.md), [`.env.example`](.env.example), [`VERSION`](VERSION), and [`CHANGELOG.md`](CHANGELOG.md).
+
+### Changed
+- **Primary Engineering Brain Upgraded to `Qwen3-Coder-30B-A3B-Instruct-IQ4_XS`** ([`infra/brain_stack/systemd/jarvis-llm.service`](infra/brain_stack/systemd/jarvis-llm.service)): Crowned tournament winner (`35 / 35` score, `10.42–11.31 tok/s` generation, `100.37 tok/s` prompt eval) on `port 8081` with `--threads 6 --threads-batch 12 --ubatch-size 1024 --parallel 2 --kv-unified`.
+- **Local-First Default Routing** ([`brain/config.py`](brain/config.py), [`brain/core/cortex_router.py`](brain/core/cortex_router.py)): Switched `BrainSettings.ai_mode` default to `"local_only"` so cloud bridges (`Antigravity` / `Gemini CLI`) remain strictly opt-in upon explicit user instruction.
+- **APU Power, OS & PostgreSQL Tuning**: Tuned Ryzen 7 5825U `EPP=balance_performance` (`amdgpu DPM=auto`), Linux VM parameters (`vm.swappiness=15`, `vm.vfs_cache_pressure=50`), and PostgreSQL 16 `pgvector` memory buffers (`shared_buffers=512MB`, `effective_cache_size=4GB`, `work_mem=32MB`).
+- **Unified Semantic Versioning**: Synchronized `4.5.0` across `VERSION`, [`brain/__init__.py`](brain/__init__.py), [`brain/pyproject.toml`](brain/pyproject.toml), [`brain/api/server.py`](brain/api/server.py), and `/health` endpoint with automated test verification.
+
+### Security
+- **Secrets Externalized**: Moved all runtime secrets and database passwords out of source defaults into host-only `/opt/jarvis/.env` (`0600`) with `.env.example` templates and strict `.gitignore` rules.
+
+---
+
+## [4.4.0] - 2026-12-10
+
+Native OpenGL ES 2.0 Android Kiosk HUD (61 FPS)
+
+### Added
+- **Zero-WebView Native OpenGL ES 2.0 Android HUD** ([`android_hud/`](android_hud/), [`docs/ANDROID_OPENGL_HUD.md`](docs/ANDROID_OPENGL_HUD.md)): Pure Java + GLSL ES 1.00 kiosk APK (`40 KB`) rendering 10 concentric neural-core rings, a 3D Fibonacci sphere, orbit nodes, and a 48-bar polar spectrum in 4 batched draw calls—achieving `60.85 FPS`, `18.5 MB` PSS RAM, and `0.00%` janky frames on Mali-400 MP2.
+- **Zero-Dependency RFC-6455 WebSocket Client & USB Plug-and-Play Daemon** ([`android_hud/src/com/jarvis/hud/SynapseWsClient.java`](android_hud/src/com/jarvis/hud/SynapseWsClient.java), [`infra/brain_stack/jarvis-hud-usb-watch.sh`](infra/brain_stack/jarvis-hud-usb-watch.sh)): Real-time `sys.lifecycle` boot/standby/shutdown animations over `adb reverse` + automatic APK upgrade watcher via `udev` and `systemd`.
+
+---
+
+## [4.0.0] - 2026-12-08
+
+KV-Cache Prefix Engine, Streaming & Self-Learning Memory
+
+### Added
+- **Immutable KV-Cache Prompt Prefix Engine**: Achieved `91.8%+` KV-cache hit rate and `14.5x` turn-2 acceleration across multi-turn engineering sessions.
+- **Real-Time `TOKEN_DELTA` Streaming & Self-Learning Playbooks** ([`brain/memory/hippocampus.py`](brain/memory/hippocampus.py)): Added semantic `knowledge_cache` and `procedural_playbooks` extraction alongside token-by-token HUD streaming.
+
+### Security
+- **Hardened Tier-0 Blocklist & LAN Zero-Trust Guard** ([`brain/security/policy_engine.py`](brain/security/policy_engine.py), [`brain/api/server.py`](brain/api/server.py)): Blocked sensitive host files (`.ssh`, `.gnupg`, `.env`, `.git-credentials`, `*token*`, `*secret*`, `/etc/shadow`) from reads and enforced LAN CIDR allowlisting + `X-Jarvis-Token` validation across HTTP and WebSocket endpoints.
+
+---
+
+## [2.0.0] - 2026-12-03
+
+Offline Turkish Voice Engine & Speaker Biometrics
+
+### Added
+- **100% Offline Turkish Voice Pipeline** ([`brain/voice/`](brain/voice/), [`docs/VOICE_AND_BIOMETRICS.md`](docs/VOICE_AND_BIOMETRICS.md)): Integrated `openWakeWord`, `Silero VAD`, `faster-whisper-small`, `Piper` TTS, and full-duplex barge-in cancellation.
+- **Acoustic Speaker Authentication**: Integrated `SpeechBrain ECAPA-TDNN` 192-dimensional cosine speaker verification to biometrically gate voice-triggered Tier-1/Tier-2 approvals.
+
+---
+
+## [1.0.0] - 2026-12-03
+
+32 GB Vulkan Brain Core, Temporal Hippocampus & Zero-Trust Gatekeeper
+
+### Added
+- **Async Cognitive Brain & 3-Gear Deterministic Router** ([`brain/core/executive_loop.py`](brain/core/executive_loop.py), [`brain/core/cortex_router.py`](brain/core/cortex_router.py)): Python 3.12 ReAct orchestration with `<1 ms` deterministic routing and `SynapseBus` WebSocket event streaming.
+- **3-Layer Temporal `pgvector` Hippocampus** ([`brain/memory/schema.sql`](brain/memory/schema.sql), [`brain/memory/embedder.py`](brain/memory/embedder.py)): Working, Episodic, and bi-temporal Knowledge Graph (`valid_from` / `valid_until` / `superseded_by`) backed by PostgreSQL 16 HNSW and local `bge-m3` embeddings.
+- **Zero-Trust Gatekeeper & Kernel Sandbox** ([`brain/security/bwrap_sandbox.py`](brain/security/bwrap_sandbox.py), [`brain/security/policy_engine.py`](brain/security/policy_engine.py)): Read-only `bubblewrap` (`--ro-bind / /`) sandboxing for Tier-0 inspection, diff-gated Tier-1 writes, and 4-digit `HMAC-SHA256` challenge approvals for Tier-2 destructive actions.
+
+---
+
+## [0.1.0] - 2026-12-02
+
+Hardware Conversion, Linux BIOS Flash & 3D Panoramic Wall Chassis
+
+### Added
+- **Motherboard Conversion & Vulkan Memory Unlock** ([`hardware_teardown/`](hardware_teardown/), [`infra/phase0_bootstrap.sh`](infra/phase0_bootstrap.sh), [`docs/HARDWARE_AND_CASE.md`](docs/HARDWARE_AND_CASE.md)): HP 89FC (`Ryzen 7 5825U`) conversion to a `32 GB DDR4-3200` headless server, UEFI capsule BIOS update (`F.19 -> F.23`) from Linux, and `amdgpu.gttsize=24576` (`24 GiB` Vulkan GTT) unlock.
+- **Parametric PETG & Acrylic Wall Showcase Chassis** ([`cad/`](cad/), [`3Dprint/`](3Dprint/)): Full `build123d` CAD assembly, sliced `STL` / `STEP` parts, laser-cut `DXF` acrylic panels, and assembly guides.
+
+---
+
+[Unreleased]: https://github.com/cagritas/jarvis/compare/v4.5.0...HEAD
+[4.5.0]: https://github.com/cagritas/jarvis/releases/tag/v4.5.0
+[4.4.0]: https://github.com/cagritas/jarvis/tree/v4.5.0/android_hud
+[4.0.0]: https://github.com/cagritas/jarvis/tree/v4.5.0/brain
+[2.0.0]: https://github.com/cagritas/jarvis/tree/v4.5.0/brain/voice
+[1.0.0]: https://github.com/cagritas/jarvis/tree/v4.5.0/brain/security
+[0.1.0]: https://github.com/cagritas/jarvis/tree/v4.5.0/hardware_teardown

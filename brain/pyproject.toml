@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jarvis-brain"
-version = "3.0.0"
-description = "JARVIS 32 GB Local MoE Brain Core (Qwen3-30B-A3B + Gatekeeper + Temporal Hippocampus)"
+version = "4.5.0"
+description = "JARVIS 32 GB Local Dual-LLM Engineering Brain (Qwen3-Coder-30B-A3B + Qwen3-1.7B + Zero-Trust Gatekeeper + Temporal pgvector Hippocampus)"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115.0",

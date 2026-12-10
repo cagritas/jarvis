@@ -1,5 +1,6 @@
 # J.A.R.V.I.S. — 32 GB Local AI Wall-PC & OpenGL Neural Core HUD
 
+[![Version v4.5.0](https://img.shields.io/badge/Version-v4.5.0-ff1f3d.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-ff1f3d.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB.svg)](https://www.python.org/)
 [![Vulkan 1.4](https://img.shields.io/badge/Vulkan-1.4%20RADV%20Renoir-AC162C.svg)](infra/brain_stack/systemd/jarvis-llm.service)
@@ -93,6 +94,7 @@ flowchart TB
 - **[Hardware Teardown, BIOS Flash & 3D Case](docs/HARDWARE_AND_CASE.md)** — Converting an HP 89FC laptop, Linux UEFI BIOS flashing, `24 GiB` GTT unlock, and PETG wall showcase fabrication.
 - **[Offline Voice Engine & Speaker Biometrics](docs/VOICE_AND_BIOMETRICS.md)** — `openWakeWord`, `faster-whisper-small`, `Piper` TTS, barge-in, and `ECAPA-TDNN` 192-dim acoustic authentication.
 - **[Project Roadmap](ROADMAP.md)** — Completed phases and upcoming Multi-Agent Local Software Company orchestration (`Architect → Coder → QA → Reviewer`).
+- **[Changelog & Release History](CHANGELOG.md)** — Semantic Versioning milestone log from initial hardware conversion (`v0.1.0`) through the Dual-LLM Local Fleet (`v4.5.0`).
 
 ---
 
