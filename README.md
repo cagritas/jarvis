@@ -1,6 +1,6 @@
 # J.A.R.V.I.S. — 32 GB Local AI Wall-PC & OpenGL Neural Core HUD
 
-[![Version v4.5.0](https://img.shields.io/badge/Version-v4.5.0-ff1f3d.svg)](CHANGELOG.md)
+[![Version v4.6.0](https://img.shields.io/badge/Version-v4.6.0-ff1f3d.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-ff1f3d.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB.svg)](https://www.python.org/)
 [![Vulkan 1.4](https://img.shields.io/badge/Vulkan-1.4%20RADV%20Renoir-AC162C.svg)](infra/brain_stack/systemd/jarvis-llm.service)

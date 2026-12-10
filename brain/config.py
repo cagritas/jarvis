@@ -93,6 +93,14 @@ class BrainSettings(BaseSettings):
     knowledge_cache_sim_threshold: float = 0.86
     playbook_sim_threshold: float = 0.84
 
+    # Phase 4A/4B: Local AI Software Company & Isolated Worktree Sandbox
+    company_projects_dir: Path = Path("/opt/jarvis/workspaces/projects")
+    company_worktrees_dir: Path = Path("/opt/jarvis/workspaces/worktrees")
+    company_max_parallel_coders: int = 2
+    company_max_qa_rounds: int = 4
+    company_min_review_score: int = 85
+    company_ceo_timeout_s: float = 86400.0
+
 
 def ensure_hmac_secret(secret_path: Path) -> bytes:
     """Load or create a persistent 32-byte HMAC secret with 0600 permissions."""

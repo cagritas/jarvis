@@ -35,6 +35,7 @@ from brain.memory.hippocampus import Hippocampus
 from brain.security.bwrap_sandbox import BwrapSandbox
 from brain.security.policy_engine import PolicyEngine
 from brain.tools.antigravity_bridge import ANTIGRAVITY_TOOL
+from brain.tools.code_intel_ops import CODE_INTEL_TOOL
 from brain.tools.fs_git_ops import WORKSPACE_FS_GIT_TOOL
 from brain.tools.gemini_research import GEMINI_CLI_TOOL
 from brain.tools.hardware_ops import HARDWARE_TOOL
@@ -166,6 +167,7 @@ def build_default_registry() -> ToolRegistry:
     reg.register(GEMINI_CLI_TOOL)
     reg.register(WEB_RESEARCH_TOOL)
     reg.register(WORKSPACE_FS_GIT_TOOL)
+    reg.register(CODE_INTEL_TOOL)
     reg.register(MEMORY_GRAPH_TOOL)
     reg.register(ANTIGRAVITY_TOOL)
     return reg

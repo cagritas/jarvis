@@ -132,7 +132,7 @@ class PolicyEngine:
         action = str(arguments.get("action", "")).strip().lower()
         self._check_catastrophic(tool_name, action, arguments)
 
-        if tool_name in {"inspect_own_hardware", "search_web_local", "ask_gemini_cli"}:
+        if tool_name in {"inspect_own_hardware", "search_web_local", "ask_gemini_cli", "code_intel"}:
             return SecurityTier.TIER0_READONLY, action or "query"
 
         if tool_name == "memory_graph":

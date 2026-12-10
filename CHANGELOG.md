@@ -8,10 +8,22 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
-### Planned (Phase 4 — Local AI Software Company)
-- Autonomous multi-agent engineering workflow (`brain/company/` — `Architect -> Coder -> QA Auto-Fix -> Reviewer`).
-- AST-indexed repository structural map (`code_intel`) to keep large codebases within the local context budget.
-- Isolated `git worktree` + `bubblewrap` execution sandbox for automated multi-file test & lint verification.
+### Planned (Phase 4B / 5 / 6)
+- Multi-agent `CompanyOrchestrator` (`Architect -> Parallel Coders -> QA Auto-Fix -> Principal Reviewer -> CEO Merge Gate`) in `brain/company/` (`v5.0.0`).
+- `/studio` Web Mission Control UI and MacBook IDE MCP bridge (`v5.1.0`).
+- Compounding `engineering_lessons` distillation and autonomous nightly R&D (`v5.2.0`).
+
+---
+
+## [4.6.0] - 2026-12-10
+
+CodeIntel AST Engine & Isolated Worktree + Bubblewrap Verification Sandbox
+
+### Added
+- **Budgeted AST Code Intelligence Engine** ([`brain/company/code_intel.py`](brain/company/code_intel.py), [`brain/tools/code_intel_ops.py`](brain/tools/code_intel_ops.py)): Implemented token-budgeted `build_repo_map` (Python `ast` + structural JS/TS/Java/SQL symbol extraction ordered by import centrality), surgical `read_symbol`, and `ripgrep`-backed `search_code` as a Tier-0 read-only tool (`code_intel`) registered in `CortexRouter` and `PolicyEngine`.
+- **Isolated Git Worktree & Unprivileged `bwrap --unshare-net` Test Sandbox** ([`brain/company/worktree_sandbox.py`](brain/company/worktree_sandbox.py), [`brain/security/bwrap_sandbox.py`](brain/security/bwrap_sandbox.py)): Added `WorktreeManager` with per-mission branch isolation (`jarvis/<id>-<slug>`), fuzzy-indentation `apply_file_ops` with immediate Python `ast.parse` syntax validation, network-disabled `bwrap` lint/test runner, unified diff collection, and clean `--no-ff` base branch merge.
+- **Automated Static Analysis & Search Toolchain Setup** ([`infra/brain_stack/install_dev_toolchain.sh`](infra/brain_stack/install_dev_toolchain.sh)): Unprivileged installer for `ripgrep 14.1.1`, `ruff`, `mypy`, and `pytest-cov` on the workstation.
+- **Automated Unit & Sandbox Enforcement Tests** ([`brain/tests/test_code_intel_and_worktree.py`](brain/tests/test_code_intel_and_worktree.py)): Verified AST `RepoMap`, symbol path-traversal guards, fuzzy block patching, `bwrap --unshare-net` host write/network isolation on Linux, and git worktree `--no-ff` merges.
 
 ---
 
@@ -89,7 +101,8 @@ Hardware Conversion, Linux BIOS Flash & 3D Panoramic Wall Chassis
 
 ---
 
-[Unreleased]: https://github.com/cagritas/jarvis/compare/v4.5.0...HEAD
+[Unreleased]: https://github.com/cagritas/jarvis/compare/v4.6.0...HEAD
+[4.6.0]: https://github.com/cagritas/jarvis/releases/tag/v4.6.0
 [4.5.0]: https://github.com/cagritas/jarvis/releases/tag/v4.5.0
 [4.4.0]: https://github.com/cagritas/jarvis/tree/v4.5.0/android_hud
 [4.0.0]: https://github.com/cagritas/jarvis/tree/v4.5.0/brain

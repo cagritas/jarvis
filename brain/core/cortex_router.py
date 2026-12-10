@@ -80,14 +80,14 @@ class CortexRouter:
             return RoutingDecision(
                 gear=2,
                 reason="Yerel cok dosyali muhendislik / mimari planlama (100% local_only).",
-                tool_names=["inspect_own_hardware", "search_web_local", "workspace_fs_git", "memory_graph"],
+                tool_names=["inspect_own_hardware", "search_web_local", "code_intel", "workspace_fs_git", "memory_graph"],
                 needs_telemetry=needs_telemetry,
                 skip_memory_embed=False,
                 use_fast_model=False,
             )
 
         if any(p.search(text) for p in _GEAR2_PATTERNS):
-            gear2_tools = ["inspect_own_hardware", "search_web_local", "workspace_fs_git", "memory_graph"]
+            gear2_tools = ["inspect_own_hardware", "search_web_local", "code_intel", "workspace_fs_git", "memory_graph"]
             if is_hybrid or explicit_gemini:
                 gear2_tools.insert(1, "ask_gemini_cli")
             return RoutingDecision(
