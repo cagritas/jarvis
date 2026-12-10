@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ff1f3d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>J.A.R.V.I.S. // NEURAL CORE</title>
+  <link rel="manifest" href="/hud/manifest.json" />
+  <link rel="stylesheet" href="/hud/style.css?v=43" />
+</head>
+<body class="state-idle">
+  <!-- Full-Screen 1024x600 Living AI Core & Motherboard Circuit Canvas -->
+  <canvas id="hudCanvas" width="1024" height="600"></canvas>
+
+  <!-- Minimal Floating Edge Telemetry (aligned to circuit endpoints) -->
+  <div class="edge-tl">
+    <div class="brand-row">
+      <span class="pulse-dot" id="connDot"></span>
+      <span class="brand-name">J.A.R.V.I.S.</span>
+      <span class="conn-tag" id="connLabel">BAĞLANIYOR</span>
+    </div>
+    <div class="sub-tag" id="linkTag">NEURAL CORE v4.2 // USB-LAN</div>
+  </div>
+
+  <div class="edge-tr">
+    <div class="hud-clock" id="hudClock">00:00:00</div>
+    <div class="bat-tag" id="tBat">TAB --%</div>
+  </div>
+
+  <div class="edge-bl">
+    <div class="mini-stat"><span class="k">CPU</span><span class="v" id="tCpu">--°C</span></div>
+    <div class="mini-stat"><span class="k">NVMe</span><span class="v" id="tNvme">--°C</span></div>
+    <div class="mini-stat"><span class="k">RAM</span><span class="v" id="tRam">--G</span></div>
+    <div class="mini-stat"><span class="k">GTT</span><span class="v" id="tGtt">--G</span></div>
+  </div>
+
+  <div class="edge-br">
+    <div class="engine-tag" id="engineTag">QWEN3-CODER 30B // PGVECTOR</div>
+    <div class="metrics-tag" id="lastMetrics">-- FPS // TTFT -- ms</div>
+  </div>
+
+  <!-- Center Core Label -->
+  <div class="core-label" id="coreLabel">
+    <div class="core-title">J.A.R.V.I.S.</div>
+    <div class="core-status" id="coreState">BAŞLATILIYOR</div>
+  </div>
+
+  <!-- Auto-Hiding Touch Dock (appears 5s on screen tap) -->
+  <div class="touch-dock hidden" id="touchDock">
+    <button type="button" class="dbtn" id="btnBootFx">BOOT FX</button>
+    <button type="button" class="dbtn" id="btnThinkFx">DÜŞÜNME FX</button>
+    <button type="button" class="dbtn" id="btnSleepFx">UYKU FX</button>
+  </div>
+
+  <!-- Boot Diagnostic Ticker -->
+  <div class="boot-banner hidden" id="bootBanner">
+    <div class="boot-line" id="bootLine">[OK] VULKAN GTT 24G // NEURAL CORE IGNITION</div>
+  </div>
+
+  <!-- Standby / Power-Down Overlay -->
+  <div class="standby-overlay hidden" id="standbyOverlay">
+    <div class="standby-halo"></div>
+    <div class="standby-clock" id="standbyClock">00:00</div>
+    <div class="standby-title" id="standbyTitle">JARVIS ÇEKİRDEĞİ BEKLEMEDE</div>
+    <div class="standby-sub" id="standbySub">Sistem açıldığında otomatik ateşlenecek</div>
+  </div>
+
+  <!-- Zero-Trust Gatekeeper Approval Modal (appears only on Tier 1/2 action) -->
+  <div class="modal-overlay hidden" id="approvalModal">
+    <div class="approval-card">
+      <div class="approval-head">
+        <span class="alert-badge" id="appTierBadge">SEVİYE 1 ONAY KAPISI</span>
+        <span class="app-tool" id="appToolName">workspace_fs_git</span>
+      </div>
+      <div class="app-summary" id="appSummary"></div>
+      <pre class="app-diff hidden" id="appDiff"></pre>
+
+      <div class="hmac-box hidden" id="hmacBox">
+        <div class="hmac-prompt">4 Haneli Güvenlik Kodu (Referans: <strong id="hmacDisplayCode">----</strong>)</div>
+        <div class="hmac-dots" id="hmacDots">_ _ _ _</div>
+        <div class="numpad" id="numpad">
+          <button type="button" data-k="1">1</button>
+          <button type="button" data-k="2">2</button>
+          <button type="button" data-k="3">3</button>
+          <button type="button" data-k="4">4</button>
+          <button type="button" data-k="5">5</button>
+          <button type="button" data-k="6">6</button>
+          <button type="button" data-k="7">7</button>
+          <button type="button" data-k="8">8</button>
+          <button type="button" data-k="9">9</button>
+          <button type="button" data-k="C">SİL</button>
+          <button type="button" data-k="0">0</button>
+          <button type="button" data-k="OK">OK</button>
+        </div>
+      </div>
+
+      <div class="approval-actions">
+        <button type="button" class="btn-reject" id="btnReject">REDDET</button>
+        <button type="button" class="btn-approve" id="btnApprove">ONAYLA</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/hud/app.js?v=43"></script>
+</body>
+</html>

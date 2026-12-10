@@ -1,0 +1,17 @@
+[Unit]
+Description=Jarvis Wall-Case Local Voice Listener Daemon (Auto-probes USB/BT/3.5mm Mic)
+After=network.target jarvis-brain.service sound.target
+Wants=jarvis-brain.service
+
+[Service]
+Type=simple
+User=cagri
+Group=audio
+Environment="PYTHONPATH=/opt/jarvis"
+Environment="XDG_RUNTIME_DIR=/run/user/1000"
+ExecStart=/opt/jarvis/venv/bin/python -m brain.voice.local_daemon
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

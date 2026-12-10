@@ -1,0 +1,9 @@
+{
+  "name": "JARVIS Neural Core",
+  "short_name": "JARVIS",
+  "start_url": "/hud/?mode=hud",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#030103",
+  "theme_color": "#ff1f3d"
+}

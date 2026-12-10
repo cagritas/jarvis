@@ -1,0 +1,26 @@
+[Unit]
+Description=Jarvis 32GB Vulkan MoE Inference Server (Qwen3-Coder-30B-A3B)
+After=network.target
+
+[Service]
+Type=simple
+User=cagri
+Group=video
+SupplementaryGroups=render
+Environment="GGML_VK_VISIBLE_DEVICES=0"
+ExecStart=/opt/jarvis/bin/llama-server \
+  --model /opt/jarvis/models/Qwen3-Coder-30B-A3B-Instruct-IQ4_XS.gguf \
+  --alias qwen3-coder-30b-a3b \
+  --host 127.0.0.1 --port 8081 \
+  --device Vulkan0 --n-gpu-layers 99 --load-mode none \
+  --ctx-size 32768 --flash-attn on \
+  --batch-size 2048 --ubatch-size 1024 \
+  --parallel 2 --kv-unified --cache-reuse 256 \
+  --slot-save-path /opt/jarvis/data/kv_slots \
+  --cache-type-k q8_0 --cache-type-v q8_0 \
+  --threads 6 --threads-batch 12 --jinja --reasoning off
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

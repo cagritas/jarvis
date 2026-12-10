@@ -1,0 +1,39 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+
+# Secrets, Keys & Runtime Tokens
+.env
+.env.*
+!.env.example
+*.secret
+*.key
+*.pem
+*.keystore
+.hud_token
+.hmac_secret
+
+# Python & Caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+tmp/
+
+# Android Build Artifacts
+android_hud/build/
+
+# Heavy Raw Media, Teardown Snapshots & Redundant Archives (keeps CAD sources, STL, STEP, DXF, docs renders)
+*.HEIC
+*.heic
+*.mp4
+*.zip
+JARVIS - Google Gemini.pdf
+3Dprint/3B_Kasa_Onizleme.html
+cad/borg_cube/
+cad/old-laptop-custom-case-model_files/
+cad/custom_laptop_showcase/preview_showcase_case.html

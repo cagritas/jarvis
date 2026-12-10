@@ -1,0 +1,20 @@
+[Unit]
+Description=Jarvis Local bge-m3 Embedding Server (CPU ONNX/GGUF)
+After=network.target
+
+[Service]
+Type=simple
+User=cagri
+Group=cagri
+ExecStart=/opt/jarvis/bin/llama-server \
+  --model /opt/jarvis/models/bge-m3-Q8_0.gguf \
+  --alias bge-m3 \
+  --host 127.0.0.1 --port 8083 \
+  --n-gpu-layers 0 \
+  --embedding --pooling cls \
+  --ctx-size 8192 --ubatch-size 2048 --threads 4
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

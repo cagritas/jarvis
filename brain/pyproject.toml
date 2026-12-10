@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jarvis-brain"
+version = "3.0.0"
+description = "JARVIS 32 GB Local MoE Brain Core (Qwen3-30B-A3B + Gatekeeper + Temporal Hippocampus)"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "websockets>=13.0",
+    "httpx>=0.27.0",
+    "asyncpg>=0.30.0",
+    "pgvector>=0.3.6",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "rich>=13.9.0",
+    "beautifulsoup4>=4.12.3",
+    "pypdf>=5.0.0",
+    "huggingface-hub>=0.24,<1.0",
+    "faster-whisper>=1.1.0",
+    "onnxruntime>=1.18.0",
+    "scikit-learn>=1.5.0",
+    "tqdm>=4.66.0",
+    "silero-vad>=5.1",
+    "edge-tts>=7.0.0",
+    "piper-tts>=1.8.0",
+    "speechbrain>=1.0.0",
+    "soundfile>=0.12.1",
+    "scipy>=1.13.0",
+    "numpy>=1.26.0",
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "google-antigravity",
+]
+
+[project.scripts]
+jarvis-cli = "brain.cli.jarvis_cli:main"
+jarvis-voice = "brain.cli.jarvis_voice_cli:main"
+
+[tool.setuptools]
+packages = [
+    "brain",
+    "brain.api",
+    "brain.core",
+    "brain.memory",
+    "brain.security",
+    "brain.tools",
+    "brain.voice",
+    "brain.cli",
+]
+
+[tool.setuptools.package-dir]
+brain = "."
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

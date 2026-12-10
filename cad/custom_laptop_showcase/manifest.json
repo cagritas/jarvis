@@ -1,0 +1,107 @@
+[
+  {
+    "part_id": "carcasa-sol-siyah",
+    "quantity": 1,
+    "is_3d_printed": true,
+    "material": "MAT SİYAH PETG / PLA+",
+    "stl_file": "carcasa-sol-siyah.stl",
+    "step_file": "carcasa-sol-siyah.step",
+    "bbox_mm": [
+      188.0,
+      199.0,
+      32.0
+    ],
+    "solid_volume_cm3": 91.6,
+    "est_printed_weight_g": 55.8
+  },
+  {
+    "part_id": "carcasa-sag-siyah",
+    "quantity": 1,
+    "is_3d_printed": true,
+    "material": "MAT SİYAH PETG / PLA+",
+    "stl_file": "carcasa-sag-siyah.stl",
+    "step_file": "carcasa-sag-siyah.step",
+    "bbox_mm": [
+      188.0,
+      199.0,
+      32.0
+    ],
+    "solid_volume_cm3": 95.6,
+    "est_printed_weight_g": 58.3
+  },
+  {
+    "part_id": "taban-sol-beyaz-petek",
+    "quantity": 1,
+    "is_3d_printed": true,
+    "material": "MAT BEYAZ PETG / PLA+",
+    "stl_file": "taban-sol-beyaz-petek.stl",
+    "step_file": "taban-sol-beyaz-petek.step",
+    "bbox_mm": [
+      178.6,
+      177.0,
+      11.6
+    ],
+    "solid_volume_cm3": 104.5,
+    "est_printed_weight_g": 63.7
+  },
+  {
+    "part_id": "taban-sag-beyaz-petek",
+    "quantity": 1,
+    "is_3d_printed": true,
+    "material": "MAT BEYAZ PETG / PLA+",
+    "stl_file": "taban-sag-beyaz-petek.stl",
+    "step_file": "taban-sag-beyaz-petek.step",
+    "bbox_mm": [
+      180.2,
+      177.0,
+      11.6
+    ],
+    "solid_volume_cm3": 104.2,
+    "est_printed_weight_g": 63.5
+  },
+  {
+    "part_id": "yan-guc-mandali",
+    "quantity": 1,
+    "is_3d_printed": true,
+    "material": "MAT SİYAH PETG / PLA+",
+    "stl_file": "yan-guc-mandali.stl",
+    "step_file": "yan-guc-mandali.step",
+    "bbox_mm": [
+      34.7,
+      11.4,
+      4.4
+    ],
+    "solid_volume_cm3": 1.1,
+    "est_printed_weight_g": 0.7
+  },
+  {
+    "part_id": "guc-butonu-pimi",
+    "quantity": 1,
+    "is_3d_printed": true,
+    "material": "MAT SİYAH PETG / PLA+",
+    "stl_file": "guc-butonu-pimi.stl",
+    "step_file": "guc-butonu-pimi.step",
+    "bbox_mm": [
+      9.0,
+      8.6,
+      7.0
+    ],
+    "solid_volume_cm3": 0.3,
+    "est_printed_weight_g": 0.2
+  },
+  {
+    "part_id": "pleksi-cam-3mm",
+    "quantity": 1,
+    "is_3d_printed": false,
+    "material": "3mm Şeffaf Pleksi (363x181mm Lazer Kesim)",
+    "stl_file": "pleksi-cam-3mm.stl",
+    "step_file": "pleksi-cam-3mm.step",
+    "bbox_mm": [
+      363.0,
+      181.0,
+      3.0
+    ],
+    "solid_volume_cm3": 196.8,
+    "est_printed_weight_g": 0.0
+  }
+]

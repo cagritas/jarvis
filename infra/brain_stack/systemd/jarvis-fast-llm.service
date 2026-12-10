@@ -1,0 +1,25 @@
+[Unit]
+Description=Jarvis Fast Reflex & Log-Compressor Sidecar (Qwen3-1.7B)
+After=network.target jarvis-llm.service
+
+[Service]
+Type=simple
+User=cagri
+Group=video
+SupplementaryGroups=render
+Environment="GGML_VK_VISIBLE_DEVICES=0"
+ExecStart=/opt/jarvis/bin/llama-server \
+  --model /opt/jarvis/models/Qwen3-1.7B-Q4_K_M.gguf \
+  --alias qwen3-1.7b-fast \
+  --host 127.0.0.1 --port 8084 \
+  --device Vulkan0 --n-gpu-layers 99 --load-mode none \
+  --ctx-size 4096 --flash-attn on \
+  --batch-size 1024 --ubatch-size 512 \
+  --parallel 2 --kv-unified --cache-reuse 256 \
+  --cache-type-k q8_0 --cache-type-v q8_0 \
+  --threads 4 --threads-batch 6 --jinja --reasoning off
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

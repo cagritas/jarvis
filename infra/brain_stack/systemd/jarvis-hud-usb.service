@@ -1,0 +1,17 @@
+[Unit]
+Description=Jarvis Direct-USB Android HUD Bridge (adb reverse tcp:8000)
+After=jarvis-brain.service
+Wants=jarvis-brain.service
+
+[Service]
+Type=simple
+User=cagri
+Group=cagri
+SupplementaryGroups=plugdev
+Environment="HOME=/home/cagri"
+ExecStart=/opt/jarvis/infra/brain_stack/jarvis_hud_usb_watch.sh
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
