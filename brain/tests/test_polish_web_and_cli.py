@@ -2,13 +2,9 @@
 
 from __future__ import annotations
 
-import httpx
-import pytest
-
 from brain.api.protocol import SecurityTier
 from brain.core.executive_loop import _split_complete_speech_chunks
 from brain.security.policy_engine import PolicyEngine
-from brain.tools.registry import ToolContext
 from brain.tools.web_research import _extract_pdf_text
 
 

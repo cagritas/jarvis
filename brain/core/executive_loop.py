@@ -6,8 +6,9 @@ import asyncio
 import json
 import re
 import time
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from typing import Any, Awaitable, Callable
+from typing import Any
 from uuid import uuid4
 
 import httpx
@@ -635,7 +636,7 @@ class ExecutiveLoop:
                     speaker_verified=resolution.speaker_verified,
                     speaker_score=resolution.speaker_score,
                 )
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 self._policy.verify_resolution(req.approval_id, approved=False)
                 ok, reason = False, f"Onay suresi doldu ({int(ttl)} sn)."
             finally:

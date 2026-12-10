@@ -19,7 +19,7 @@ async def _run_host_argv(argv: list[str], cwd: str, timeout_s: float = 20.0) -> 
     )
     try:
         out_b, err_b = await asyncio.wait_for(proc.communicate(), timeout=timeout_s)
-    except asyncio.TimeoutError:
+    except TimeoutError:
         proc.kill()
         await proc.communicate()
         return {"returncode": 124, "stdout": "", "stderr": "Komut zaman asimina ugradi."}

@@ -9,7 +9,7 @@ import ipaddress
 import json
 from collections import defaultdict
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -356,7 +356,7 @@ def create_app(settings: BrainSettings | None = None) -> FastAPI:
     async def device_heartbeat(req: DeviceHeartbeatRequest) -> dict[str, Any]:
         entry = {
             **req.model_dump(),
-            "last_seen": datetime.now(timezone.utc).isoformat(),
+            "last_seen": datetime.now(UTC).isoformat(),
         }
         runtime.device_states[req.device_id] = entry
         return {"status": "ok", "device": entry}
@@ -435,7 +435,7 @@ def create_app(settings: BrainSettings | None = None) -> FastAPI:
                 background=True,
             )
         except ValueError as exc:
-            raise HTTPException(status_code=404, detail=str(exc))
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     @app.get("/v1/company/missions")
     async def list_company_missions(limit: int = 20) -> dict[str, Any]:
@@ -484,7 +484,7 @@ def create_app(settings: BrainSettings | None = None) -> FastAPI:
         try:
             return await runtime.voice.biometrics.enroll(req.speaker_id, raw_items, replace=req.replace)
         except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc))
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.delete("/v1/voice/enroll/{speaker_id}")
     async def voice_enroll_delete(speaker_id: str) -> dict[str, Any]:
@@ -576,14 +576,18 @@ def create_app(settings: BrainSettings | None = None) -> FastAPI:
                     allow_ag = bool(payload.get("allow_antigravity", True))
                     channel = str(payload.get("channel", "cli"))
 
-                    async def _run() -> None:
+                    async def _run(
+                        msg_txt: str = prompt_text,
+                        ch: str = channel,
+                        allow: bool = allow_ag,
+                    ) -> None:
                         try:
                             await runtime.loop.run_turn(
-                                user_message=prompt_text,
+                                user_message=msg_txt,
                                 emit=runtime.bus.publish,
                                 session_id=sid,
-                                channel=channel,
-                                allow_antigravity=allow_ag,
+                                channel=ch,
+                                allow_antigravity=allow,
                             )
                         except Exception as exc:
                             await runtime.bus.publish(

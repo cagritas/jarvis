@@ -3,13 +3,11 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
-
-from fastapi.testclient import TestClient
 
 from brain.api.protocol import SynapseEnvelope, SynapseEventType
 from brain.api.server import _authorize_client, create_app
 from brain.config import BrainSettings
+from fastapi.testclient import TestClient
 
 
 class _StubHippocampus:

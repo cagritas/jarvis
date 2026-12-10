@@ -5,10 +5,11 @@ from __future__ import annotations
 import asyncio
 import json
 import re
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Awaitable, Callable
+from typing import Any
 from uuid import uuid4
 
 import httpx
@@ -73,8 +74,8 @@ class InMemoryMissionState:
     final_diff: str = ""
     approval_id: str | None = None
     error_message: str = ""
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
-    updated_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
+    updated_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     handle: WorktreeHandle | None = None
     merge_result: dict[str, Any] = field(default_factory=dict)
 
@@ -254,7 +255,7 @@ class CompanyOrchestrator:
             for k, v in fields.items():
                 if hasattr(mem, k):
                     setattr(mem, k, v)
-            mem.updated_at = datetime.now(timezone.utc).isoformat()
+            mem.updated_at = datetime.now(UTC).isoformat()
         if self._hippocampus:
             await self._hippocampus.update_company_mission(mission_id, **fields)
 

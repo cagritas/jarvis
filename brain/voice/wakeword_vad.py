@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import inspect
 import time
 from collections import deque
 from dataclasses import dataclass
@@ -11,7 +10,11 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import torch
+
+try:
+    import torch
+except ImportError:
+    torch = None  # type: ignore[assignment]
 
 from brain.voice.audio_utils import pcm16_to_float32
 
@@ -115,8 +118,11 @@ class WakeWordVADTracker:
         idx = 0
         while idx + VAD_WINDOW_SAMPLES <= len(combined):
             win = combined[idx : idx + VAD_WINDOW_SAMPLES]
-            with torch.no_grad():
-                p = float(self._vad(torch.from_numpy(win), 16000).item())
+            if torch is not None:
+                with torch.no_grad():
+                    p = float(self._vad(torch.from_numpy(win), 16000).item())
+            else:
+                p = float(self._vad(win, 16000).item())
             probs.append(p)
             idx += VAD_WINDOW_SAMPLES
         self._vad_tail = combined[idx:]

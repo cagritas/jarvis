@@ -140,7 +140,7 @@ async def _handle_ask_gemini_cli(args: dict[str, Any], ctx: ToolContext) -> dict
             proc.communicate(),
             timeout=ctx.settings.gemini_cli_timeout_s + 5.0,
         )
-    except asyncio.TimeoutError:
+    except TimeoutError:
         try:
             proc.kill()
         except Exception:

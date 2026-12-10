@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -276,7 +276,7 @@ class Hippocampus:
                 "session_id": str(r["session_id"]),
                 "role": r["role"],
                 "content": r["content"],
-                "created_at": r["created_at"].astimezone(timezone.utc).isoformat(),
+                "created_at": r["created_at"].astimezone(UTC).isoformat(),
                 "similarity": round(float(r["sim"]), 4),
             }
             for r in ep_rows
@@ -577,7 +577,7 @@ class Hippocampus:
             "default_branch": r["default_branch"],
             "test_cmd": self._decode_json_val(r["test_cmd"], ["pytest", "-q"]),
             "lint_cmd": self._decode_json_val(r["lint_cmd"], ["ruff", "check", "."]),
-            "created_at": r["created_at"].astimezone(timezone.utc).isoformat(),
+            "created_at": r["created_at"].astimezone(UTC).isoformat(),
         }
 
     async def list_company_projects(self) -> list[dict[str, Any]]:
@@ -593,7 +593,7 @@ class Hippocampus:
                 "default_branch": r["default_branch"],
                 "test_cmd": self._decode_json_val(r["test_cmd"], ["pytest", "-q"]),
                 "lint_cmd": self._decode_json_val(r["lint_cmd"], ["ruff", "check", "."]),
-                "created_at": r["created_at"].astimezone(timezone.utc).isoformat(),
+                "created_at": r["created_at"].astimezone(UTC).isoformat(),
             }
             for r in rows
         ]
@@ -662,8 +662,8 @@ class Hippocampus:
             "final_diff": r["final_diff"],
             "approval_id": r["approval_id"],
             "error_message": r["error_message"],
-            "created_at": r["created_at"].astimezone(timezone.utc).isoformat(),
-            "updated_at": r["updated_at"].astimezone(timezone.utc).isoformat(),
+            "created_at": r["created_at"].astimezone(UTC).isoformat(),
+            "updated_at": r["updated_at"].astimezone(UTC).isoformat(),
         }
 
     async def get_company_mission(self, mission_id: str) -> dict[str, Any] | None:

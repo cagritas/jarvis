@@ -8,7 +8,7 @@ JARVIS splits cognitive workload across two co-resident local Vulkan engines whi
 | Gear | Trigger Profile | Active Model | Exposed Tools (`local_only`) |
 |---|---|---|---|
 | **Gear 1 (Reflex)** | Trivial greetings & fast conversational turns | **`Qwen3-1.7B-Q4_K_M`** (`:8084`, `174 ms` TTFT) with seamless fallback to `:8081` | `[]` (trivial) or `inspect_own_hardware`, `memory_graph` |
-| **Gear 2 (Plan & Execute)** | Code analysis, multi-step tooling, local search, file edits | **`Qwen3-Coder-30B-A3B-IQ4_XS`** (`:8081`, `--parallel 2`) | `inspect_own_hardware`, `search_web_local`, `workspace_fs_git`, `memory_graph` |
+| **Gear 2 (Plan & Execute)** | Code analysis, multi-step tooling, local search, file edits | **`Qwen3-Coder-30B-A3B-IQ4_XS`** (`:8081`, `--parallel 2`) | `inspect_own_hardware`, `search_web_local`, `code_intel`, `workspace_fs_git`, `memory_graph` |
 | **Gear 3 (Explicit Cloud Escalation)** | Only triggered in `hybrid` mode or explicit `"antigravity"` / `"gemini"` prompt | Local planner → `escalate_to_antigravity` / `ask_gemini_cli` | Cloud bridge + `workspace_fs_git` + `memory_graph` |
 
 ### KV-Cache Stability & Stream Hygiene ([`executive_loop.py`](../brain/core/executive_loop.py))
@@ -50,9 +50,9 @@ Every tool call from the LLM passes through [`PolicyEngine.classify()`](../brain
 
 ---
 
-## 6. Local AI Software Company (`brain/company/`, v5.0.0)
+## 5. Local AI Software Company (`brain/company/`, v5.0+)
 
-Designed specifically for single-channel APU KV-cache physics (`~100 tok/s` prefill, `32,768` unified context across `--parallel 2` slots):
+Designed specifically for single-channel APU KV-cache physics (`~100 tok/s` prefill, `32,768` unified context across `--parallel 2` slots) — see [`AI_SOFTWARE_COMPANY.md`](AI_SOFTWARE_COMPANY.md) for the complete architecture:
 
 1. **Pinned Shared Mission Prefix (`prompts.py`):** Every role (`Architect`, `Coder`, `QA`, `Principal Reviewer`) receives the identical leading system constitution + `<2,000`-token AST `RepoMap` (`code_intel.py`) + recalled `engineering_lessons` before its role turn, preserving `llama-server` KV cache across handoffs.
 2. **Parallel Slot Coding (`orchestrator.py`):** Independent DAG waves run concurrently across `Qwen3-Coder-30B-A3B` `--parallel 2` slots while writing atomically into an isolated `git worktree` (`jarvis/<id>-<slug>`).

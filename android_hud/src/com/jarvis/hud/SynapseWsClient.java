@@ -27,7 +27,7 @@ public final class SynapseWsClient {
         void onDisconnected();
     }
 
-    private static final String ZEROTIER_HOST = "172.27.149.115";
+    private static final String FALLBACK_MDNS_HOST = "jarvis.local";
     private static final char[] B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".toCharArray();
 
     private final Listener listener;
@@ -175,7 +175,7 @@ public final class SynapseWsClient {
         String[] candidates = new String[] {
             "http://127.0.0.1:8000",
             "http://" + lanHost + ":8000",
-            "http://" + ZEROTIER_HOST + ":8000"
+            "http://" + FALLBACK_MDNS_HOST + ":8000"
         };
         for (String base : candidates) {
             if (!running) return null;

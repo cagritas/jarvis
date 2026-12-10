@@ -6,7 +6,6 @@ import os
 from pathlib import Path
 
 import pytest
-
 from brain.api.protocol import SecurityTier
 from brain.security.bwrap_sandbox import BwrapSandbox
 from brain.security.policy_engine import PolicyBlockedError, PolicyEngine

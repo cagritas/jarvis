@@ -7,9 +7,10 @@ import asyncio
 import json
 import re
 import shutil
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Awaitable, Callable
+from typing import Any
 
 from brain.security.bwrap_sandbox import BwrapSandbox
 from brain.security.policy_engine import _SENSITIVE_FILE_PATTERNS

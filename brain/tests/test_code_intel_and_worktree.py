@@ -5,7 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-
 from brain.company.code_intel import build_repo_map, read_symbol, search_code
 from brain.company.worktree_sandbox import FileEditOp, WorktreeManager, parse_agent_file_ops
 from brain.security.bwrap_sandbox import BwrapSandbox

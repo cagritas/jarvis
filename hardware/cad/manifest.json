@@ -1,0 +1,79 @@
+[
+  {
+    "part_id": "frame_left",
+    "quantity": 1,
+    "is_3d_printed": true,
+    "material": "Matte Black PETG",
+    "stl_file": "frame_left.stl",
+    "step_file": "frame_left.step",
+    "bbox_mm": [188.0, 199.0, 32.0],
+    "solid_volume_cm3": 91.6,
+    "est_printed_weight_g": 55.8
+  },
+  {
+    "part_id": "frame_right",
+    "quantity": 1,
+    "is_3d_printed": true,
+    "material": "Matte Black PETG",
+    "stl_file": "frame_right.stl",
+    "step_file": "frame_right.step",
+    "bbox_mm": [188.0, 199.0, 32.0],
+    "solid_volume_cm3": 95.6,
+    "est_printed_weight_g": 58.3
+  },
+  {
+    "part_id": "base_left_honeycomb",
+    "quantity": 1,
+    "is_3d_printed": true,
+    "material": "Matte White PETG",
+    "stl_file": "base_left_honeycomb.stl",
+    "step_file": "base_left_honeycomb.step",
+    "bbox_mm": [178.6, 177.0, 11.6],
+    "solid_volume_cm3": 104.5,
+    "est_printed_weight_g": 63.7
+  },
+  {
+    "part_id": "base_right_honeycomb",
+    "quantity": 1,
+    "is_3d_printed": true,
+    "material": "Matte White PETG",
+    "stl_file": "base_right_honeycomb.stl",
+    "step_file": "base_right_honeycomb.step",
+    "bbox_mm": [180.2, 177.0, 11.6],
+    "solid_volume_cm3": 104.2,
+    "est_printed_weight_g": 63.5
+  },
+  {
+    "part_id": "power_side_slider",
+    "quantity": 1,
+    "is_3d_printed": true,
+    "material": "Matte Black PETG",
+    "stl_file": "power_side_slider.stl",
+    "step_file": "power_side_slider.step",
+    "bbox_mm": [34.7, 11.4, 4.4],
+    "solid_volume_cm3": 1.1,
+    "est_printed_weight_g": 0.7
+  },
+  {
+    "part_id": "power_button_plunger",
+    "quantity": 1,
+    "is_3d_printed": true,
+    "material": "Matte Black PETG",
+    "stl_file": "power_button_plunger.stl",
+    "step_file": "power_button_plunger.step",
+    "bbox_mm": [9.0, 8.6, 7.0],
+    "solid_volume_cm3": 0.3,
+    "est_printed_weight_g": 0.2
+  },
+  {
+    "part_id": "acrylic_window_3mm",
+    "quantity": 1,
+    "is_3d_printed": false,
+    "material": "3mm Clear Cast Acrylic (363x181mm Laser-Cut)",
+    "stl_file": "acrylic_window_3mm.stl",
+    "step_file": "acrylic_window_3mm.step",
+    "bbox_mm": [363.0, 181.0, 3.0],
+    "solid_volume_cm3": 196.8,
+    "est_printed_weight_g": 0.0
+  }
+]

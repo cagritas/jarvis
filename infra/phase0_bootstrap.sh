@@ -187,7 +187,7 @@ cat > /usr/local/bin/jarvis-x11-session-setup.sh << 'EOF'
 #!/usr/bin/env bash
 set -u
 export DISPLAY="${DISPLAY:-:0}"
-export XAUTHORITY="${XAUTHORITY:-/home/cagri/.Xauthority}"
+export XAUTHORITY="${XAUTHORITY:-${TARGET_HOME}/.Xauthority}"
 xset s off -dpms s noblank 2>/dev/null || true
 XR="$(xrandr --query 2>/dev/null || true)"
 HDMI_OUT="$(awk '/^HDMI.* connected/{print $1; exit}' <<<"$XR")"

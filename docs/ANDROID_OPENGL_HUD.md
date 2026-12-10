@@ -33,15 +33,11 @@ Every animated frame on the Mali-400 MP2 GPU allocates **zero heap objects** and
 ## 3. Cognitive State Colors & Lifecycle Animations
 
 <p align="center">
-  <img src="images/hud_crimson_boot.png" alt="Boot Ignition" width="48%" />
-  <img src="images/hud_crimson_idle.png" alt="Crimson Online Idle" width="48%" />
-</p>
-<p align="center">
-  <img src="images/hud_crimson_active.png" alt="Amber Thinking State" width="48%" />
-  <img src="images/hud_crimson_standby.png" alt="Power-Down Standby" width="48%" />
+  <img src="images/hud_state_thinking.png" alt="Amber Thinking & DevCompany Coding State" width="48%" />
+  <img src="images/hud_state_standby.png" alt="Power-Down 6% Standby Mode" width="48%" />
 </p>
 
-- **Real-Time State Mirroring ([`SynapseWsClient.java`](../android_hud/src/com/jarvis/hud/SynapseWsClient.java)):** A custom pure-Java RFC-6455 WebSocket client connects to `/ws/synapse?mode=hud` (probing USB `127.0.0.1:8000` → LAN → ZeroTier) and transitions smoothly across Crimson (`idle`), Amber (`gear2`), Cyan (`research`), Scarlet-White (`stream`), and Red Alert (`gate.approval_req` with an interactive Tier-2 4-digit touch numpad).
+- **Real-Time State & DevCompany Mirroring ([`SynapseWsClient.java`](../android_hud/src/com/jarvis/hud/SynapseWsClient.java), [`MainActivity.java`](../android_hud/src/com/jarvis/hud/MainActivity.java)):** A custom pure-Java RFC-6455 WebSocket client connects to `/ws/synapse?mode=hud` (probing USB `127.0.0.1:8000` -> configurable LAN host -> `jarvis.local`) and renders Crimson (`idle`), Amber (`gear2` / `company.stage` Architect/Coder), Cyan (`research` / QA/Reviewer), Scarlet-White (`stream`), and Red Alert (`gate.approval_req` with an interactive Tier-2 4-digit touch numpad).
 - **Zero-Power Standby:** When the host shuts down (`sys.lifecycle`), circuits drain inward, screen brightness dims to `6%`, and `GLSurfaceView` switches to `RENDERMODE_WHEN_DIRTY`.
 - **Automatic USB Plug-and-Play ([`jarvis_hud_usb_watch.sh`](../infra/brain_stack/jarvis_hud_usb_watch.sh)):** Plugging the tablet into the wall PC triggers `adb reverse tcp:8000 tcp:8000`, auto-upgrades outdated APKs, and launches `MainActivity` with the `.hud_token`.
 - **IR Blaster Ready:** [`MainActivity.java`](../android_hud/src/com/jarvis/hud/MainActivity.java) already exposes `ConsumerIrManager` (`hasIrEmitter()` / `transmitIr()`) for pairing with a Samsung Galaxy Note 3 companion.

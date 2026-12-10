@@ -9,7 +9,6 @@ from typing import Any
 
 import httpx
 import pytest
-
 from brain.api.protocol import SecurityTier, SynapseEnvelope, SynapseEventType
 from brain.config import BrainSettings
 from brain.core.cortex_router import CortexRouter

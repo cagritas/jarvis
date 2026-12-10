@@ -1,2 +1,0 @@
-Wi-Fi antenlerini ekran çerçevesinden söktüyseniz: iki anten kablosunu ve uçlarındaki bakır folyoları A4 kağıdı üzerinde fotoğraflayın.
-Eğer ekran çerçevesini açmayıp hazır yapışkanlı MHF4 anten almaya karar verdiyseniz bu klasörü boş bırakabilirsiniz.

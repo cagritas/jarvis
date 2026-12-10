@@ -7,7 +7,6 @@ from pathlib import Path
 
 import httpx
 import pytest
-
 from brain.config import get_settings
 from brain.memory.embedder import LocalEmbedder
 from brain.memory.hippocampus import Hippocampus

@@ -8,7 +8,6 @@ from typing import Any
 
 import httpx
 import pytest
-
 from brain.api.protocol import SynapseEnvelope, SynapseEventType
 from brain.company.orchestrator import CompanyOrchestrator
 from brain.company.specs import TaskNode, extract_json_object, topological_task_layers

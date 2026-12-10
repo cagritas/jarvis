@@ -14,6 +14,21 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ---
 
+## [5.0.1] - 2026-12-10
+
+Portfolio Overhaul, English Reorganization, Turnkey DIY Guide & Automated CI
+
+### Added
+- **Step-by-Step DIY Build & AI Architecture Guides** ([`docs/DIY_BUILD_GUIDE.md`](docs/DIY_BUILD_GUIDE.md), [`docs/AI_SOFTWARE_COMPANY.md`](docs/AI_SOFTWARE_COMPANY.md), [`hardware/README.md`](hardware/README.md)): Added turnkey hardware-tier installation tracks (`16 GB` / `32 GB` / `64 GB+`), Linux AppArmor/Vulkan setup steps, live DevCompany API demo snippets, and deep-dive engineering documentation.
+- **Automated GGUF Downloader, `Makefile` & GitHub Actions CI** ([`infra/brain_stack/download_gguf_models.sh`](infra/brain_stack/download_gguf_models.sh), [`Makefile`](Makefile), [`.github/workflows/ci.yml`](.github/workflows/ci.yml)): Added one-command GGUF model downloaders (`32gb`/`16gb` tiers), developer automation targets (`setup`, `lint`, `test`, `build-hud`), and CI enforcing Ruff lint + full pytest + Markdown link & leak integrity ([`brain/tests/test_repo_portfolio_integrity.py`](brain/tests/test_repo_portfolio_integrity.py)).
+- **Security & Contribution Policies** ([`SECURITY.md`](SECURITY.md), [`CONTRIBUTING.md`](CONTRIBUTING.md)).
+
+### Changed
+- **Consolidated Hardware Assets into Clean English [`hardware/`](hardware/) Structure**: Unified `cad/`, `stl/`, `step/`, and `laser_cut/` with standardized English part names (`frame_left`, `frame_right`, `base_left_honeycomb`, `base_right_honeycomb`, `power_side_slider`, `power_button_plunger`, `acrylic_window_3mm`), removed triplicate STLs/STEPs and bulky generated HTML viewers, and refreshed all showcase renders in [`docs/images/`](docs/images/) with English technical overlays.
+- **Zero-Warning Lint Hygiene & Clean Optional Dependencies** ([`brain/pyproject.toml`](brain/pyproject.toml)): Split optional `dev`, `voice`, and `cad` extras, added lazy PyTorch guards for lightweight CI test execution, resolved all `58+` Ruff warnings (`ruff check brain/` -> `0` errors), and parameterized workstation/host scripts ([`infra/brain_stack/`](infra/brain_stack/), [`SynapseWsClient.java`](android_hud/src/com/jarvis/hud/SynapseWsClient.java)).
+
+---
+
 ## [5.0.0] - 2026-12-10
 
 Autonomous 5-Agent Local AI Software Company & OpenGL HUD v3
@@ -66,7 +81,7 @@ Native OpenGL ES 2.0 Android Kiosk HUD (61 FPS)
 
 ### Added
 - **Zero-WebView Native OpenGL ES 2.0 Android HUD** ([`android_hud/`](android_hud/), [`docs/ANDROID_OPENGL_HUD.md`](docs/ANDROID_OPENGL_HUD.md)): Pure Java + GLSL ES 1.00 kiosk APK (`40 KB`) rendering 10 concentric neural-core rings, a 3D Fibonacci sphere, orbit nodes, and a 48-bar polar spectrum in 4 batched draw calls—achieving `60.85 FPS`, `18.5 MB` PSS RAM, and `0.00%` janky frames on Mali-400 MP2.
-- **Zero-Dependency RFC-6455 WebSocket Client & USB Plug-and-Play Daemon** ([`android_hud/src/com/jarvis/hud/SynapseWsClient.java`](android_hud/src/com/jarvis/hud/SynapseWsClient.java), [`infra/brain_stack/jarvis-hud-usb-watch.sh`](infra/brain_stack/jarvis-hud-usb-watch.sh)): Real-time `sys.lifecycle` boot/standby/shutdown animations over `adb reverse` + automatic APK upgrade watcher via `udev` and `systemd`.
+- **Zero-Dependency RFC-6455 WebSocket Client & USB Plug-and-Play Daemon** ([`android_hud/src/com/jarvis/hud/SynapseWsClient.java`](android_hud/src/com/jarvis/hud/SynapseWsClient.java), [`infra/brain_stack/jarvis_hud_usb_watch.sh`](infra/brain_stack/jarvis_hud_usb_watch.sh)): Real-time `sys.lifecycle` boot/standby/shutdown animations over `adb reverse` + automatic APK upgrade watcher via `udev` and `systemd`.
 
 ---
 
@@ -109,12 +124,13 @@ Offline Turkish Voice Engine & Speaker Biometrics
 Hardware Conversion, Linux BIOS Flash & 3D Panoramic Wall Chassis
 
 ### Added
-- **Motherboard Conversion & Vulkan Memory Unlock** ([`hardware_teardown/`](hardware_teardown/), [`infra/phase0_bootstrap.sh`](infra/phase0_bootstrap.sh), [`docs/HARDWARE_AND_CASE.md`](docs/HARDWARE_AND_CASE.md)): HP 89FC (`Ryzen 7 5825U`) conversion to a `32 GB DDR4-3200` headless server, UEFI capsule BIOS update (`F.19 -> F.23`) from Linux, and `amdgpu.gttsize=24576` (`24 GiB` Vulkan GTT) unlock.
-- **Parametric PETG & Acrylic Wall Showcase Chassis** ([`cad/`](cad/), [`3Dprint/`](3Dprint/)): Full `build123d` CAD assembly, sliced `STL` / `STEP` parts, laser-cut `DXF` acrylic panels, and assembly guides.
+- **Motherboard Conversion & Vulkan Memory Unlock** ([`hardware/README.md`](hardware/README.md), [`infra/phase0_bootstrap.sh`](infra/phase0_bootstrap.sh), [`docs/HARDWARE_AND_CASE.md`](docs/HARDWARE_AND_CASE.md)): HP 89FC (`Ryzen 7 5825U`) conversion to a `32 GB DDR4-3200` headless server, UEFI capsule BIOS update (`F.19 -> F.23`) from Linux, and `amdgpu.gttsize=24576` (`24 GiB` Vulkan GTT) unlock.
+- **Parametric PETG & Acrylic Wall Showcase Chassis** ([`hardware/cad/generate_showcase_case.py`](hardware/cad/generate_showcase_case.py), [`hardware/stl/`](hardware/stl/)): Full `build123d` CAD assembly, sliced `STL` / `STEP` parts, laser-cut `DXF` acrylic panel, and assembly guides.
 
 ---
 
-[Unreleased]: https://github.com/cagritas/jarvis/compare/v5.0.0...HEAD
+[Unreleased]: https://github.com/cagritas/jarvis/compare/v5.0.1...HEAD
+[5.0.1]: https://github.com/cagritas/jarvis/releases/tag/v5.0.1
 [5.0.0]: https://github.com/cagritas/jarvis/releases/tag/v5.0.0
 [4.6.0]: https://github.com/cagritas/jarvis/releases/tag/v4.6.0
 [4.5.0]: https://github.com/cagritas/jarvis/releases/tag/v4.5.0
@@ -122,4 +138,4 @@ Hardware Conversion, Linux BIOS Flash & 3D Panoramic Wall Chassis
 [4.0.0]: https://github.com/cagritas/jarvis/tree/v4.5.0/brain
 [2.0.0]: https://github.com/cagritas/jarvis/tree/v4.5.0/brain/voice
 [1.0.0]: https://github.com/cagritas/jarvis/tree/v4.5.0/brain/security
-[0.1.0]: https://github.com/cagritas/jarvis/tree/v4.5.0/hardware_teardown
+[0.1.0]: https://github.com/cagritas/jarvis/tree/v5.0.1/hardware

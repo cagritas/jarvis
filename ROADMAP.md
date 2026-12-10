@@ -5,10 +5,10 @@ This roadmap tracks every phase from raw laptop teardown and 3D CAD fabrication 
 ---
 
 ## Phase 0: Hardware Teardown, Linux Hardening & 3D Wall Case *(Completed)*
-- [x] Full disassembly and measurement of HP 89FC (`AMD Ryzen 7 5825U`, `Radeon Vega 8`) motherboard, cooling heatpipe, Wi-Fi antennas, and I/O ports ([`hardware_teardown/`](hardware_teardown/))
+- [x] Full disassembly and measurement of HP 89FC (`AMD Ryzen 7 5825U`, `Radeon Vega 8`) motherboard, cooling heatpipe, Wi-Fi antennas, and I/O ports ([`hardware/README.md`](hardware/README.md))
 - [x] Xubuntu 24.04.5 LTS Minimal (`X11`, Linux `7.0.0-44-generic`) installation, display hotplug without internal eDP panel, passwordless LightDM kiosk setup, `zram0`, `2 GB tmpfs`, and PipeWire AEC ([`infra/phase0_bootstrap.sh`](infra/phase0_bootstrap.sh))
 - [x] Linux-native UEFI BIOS update (`F.17` → **`F.23`, `EC 12.19`**) without Windows
-- [x] Custom parametric `build123d` panoramic PETG showcase chassis + `3 mm` laser-cut acrylic panel + Wi-Fi dual-antenna integration (`-52 dBm`) ([`3Dprint/`](3Dprint/), [`cad/`](cad/))
+- [x] Custom parametric `build123d` panoramic PETG showcase chassis + `3 mm` laser-cut acrylic panel + Wi-Fi dual-antenna integration (`-52 dBm`) ([`hardware/`](hardware/))
 - [x] **`32 GB DDR4-3200`** upgrade (`Slot 1`) and kernel **`24,576 MiB` (`24 GiB`) Vulkan GTT** unlock
 
 ---

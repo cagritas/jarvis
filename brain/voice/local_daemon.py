@@ -133,21 +133,27 @@ async def run_local_daemon(ws_url: str = "ws://127.0.0.1:8000/ws/voice", poll_in
                     env=env,
                 )
 
-                async def _sender() -> None:
-                    assert cap_proc.stdout is not None
+                async def _sender(proc: asyncio.subprocess.Process = cap_proc) -> None:
+                    assert proc.stdout is not None
                     while True:
-                        chunk = await cap_proc.stdout.readexactly(frame_bytes)
+                        chunk = await proc.stdout.readexactly(frame_bytes)
                         await ws.send(chunk)
 
-                async def _player_worker() -> None:
+                async def _player_worker(
+                    q: asyncio.Queue[bytes] = play_queue,
+                    players: list[asyncio.subprocess.Process] = active_players,
+                ) -> None:
                     while True:
-                        wav_b = await play_queue.get()
+                        wav_b = await q.get()
                         try:
-                            await _play_wav_bytes(wav_b, active_players)
+                            await _play_wav_bytes(wav_b, players)
                         finally:
-                            play_queue.task_done()
+                            q.task_done()
 
-                async def _receiver() -> None:
+                async def _receiver(
+                    q: asyncio.Queue[bytes] = play_queue,
+                    players: list[asyncio.subprocess.Process] = active_players,
+                ) -> None:
                     async for raw in ws:
                         if not isinstance(raw, str):
                             continue
@@ -155,15 +161,15 @@ async def run_local_daemon(ws_url: str = "ws://127.0.0.1:8000/ws/voice", poll_in
                         etype = ev.get("type")
                         if etype == "voice.tts_chunk":
                             wav_b = base64.b64decode(ev["audio_b64"])
-                            await play_queue.put(wav_b)
+                            await q.put(wav_b)
                         elif etype == "voice.barge_in":
-                            while not play_queue.empty():
+                            while not q.empty():
                                 try:
-                                    play_queue.get_nowait()
-                                    play_queue.task_done()
+                                    q.get_nowait()
+                                    q.task_done()
                                 except asyncio.QueueEmpty:
                                     break
-                            for p in list(active_players):
+                            for p in list(players):
                                 if p.returncode is None:
                                     p.terminate()
 

@@ -1,23 +1,23 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-LAN_HOST="192.168.1.12"
-MDNS_HOST="jarvis.local"
-ZT_HOST="172.27.149.115"
+JARVIS_USER="${JARVIS_USER:-cagri}"
+LAN_HOST="${JARVIS_LAN_HOST:-192.168.1.12}"
+MDNS_HOST="${JARVIS_MDNS_HOST:-jarvis.local}"
+ZT_HOST="${JARVIS_ZT_HOST:-}"
 
-if ssh -o ConnectTimeout=2 -o BatchMode=yes "cagri@${LAN_HOST}" true 2>/dev/null; then
+if ssh -o ConnectTimeout=2 -o BatchMode=yes "${JARVIS_USER}@${LAN_HOST}" true 2>/dev/null; then
   TARGET="$LAN_HOST"
-elif ssh -o ConnectTimeout=2 -o BatchMode=yes "cagri@${MDNS_HOST}" true 2>/dev/null; then
+elif ssh -o ConnectTimeout=2 -o BatchMode=yes "${JARVIS_USER}@${MDNS_HOST}" true 2>/dev/null; then
   TARGET="$MDNS_HOST"
-elif ssh -o ConnectTimeout=4 -o BatchMode=yes "cagri@${ZT_HOST}" true 2>/dev/null; then
+elif [[ -n "$ZT_HOST" ]] && ssh -o ConnectTimeout=4 -o BatchMode=yes "${JARVIS_USER}@${ZT_HOST}" true 2>/dev/null; then
   TARGET="$ZT_HOST"
 else
-  echo "Hata: Jarvis'e LAN (${LAN_HOST}), mDNS (${MDNS_HOST}) veya ZeroTier (${ZT_HOST}) uzerinden erisilemedi." >&2
+  echo "Error: Could not reach JARVIS over LAN (${LAN_HOST}) or mDNS (${MDNS_HOST})." >&2
   exit 1
 fi
 
-echo "=== JARVIS Antigravity CLI (agy) Kisisel Google Girisi (${TARGET}) ==="
-echo "Google artik bireysel OAuth girislerini Antigravity CLI (agy) uzerinden desteklemektedir."
-echo "Acilacak ekranda verilen linki MacBook tarayicinizda onaylayin, uretilen kodu terminale yapistirin ve giris bitince /exit yazin."
+echo "=== JARVIS Optional Cloud Bridge OAuth Login (${TARGET}) ==="
+echo "Approve the login URL in your local browser and type /exit once complete."
 
-exec ssh -t -o BatchMode=yes "cagri@${TARGET}" /usr/local/bin/jarvis-gemini-login
+exec ssh -t -o BatchMode=yes "${JARVIS_USER}@${TARGET}" /usr/local/bin/jarvis-gemini-login

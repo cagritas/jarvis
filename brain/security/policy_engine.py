@@ -8,7 +8,7 @@ import hmac
 import json
 import re
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -93,7 +93,7 @@ class PendingApproval:
     diff_preview: str | None
     expected_hmac: str | None
     expires_at: datetime
-    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 def _canonical_json(data: Any) -> str:
@@ -244,7 +244,7 @@ class PolicyEngine:
 
     def compute_challenge_code(self, approval_id: str, tool_name: str, arguments: dict[str, Any]) -> str:
         """Generate deterministic 4-digit HMAC-SHA256 challenge code."""
-        msg = f"{approval_id}:{tool_name}:{_canonical_json(arguments)}".encode("utf-8")
+        msg = f"{approval_id}:{tool_name}:{_canonical_json(arguments)}".encode()
         digest = hmac.new(self._secret, msg, hashlib.sha256).digest()
         code_num = int.from_bytes(digest[:4], "big") % 10000
         return f"{code_num:04d}"
@@ -261,7 +261,7 @@ class PolicyEngine:
         """Register a pending Tier 1 or Tier 2 approval and return the bus payload."""
         approval_id = uuid4().hex[:12]
         ttl = self._tier2_timeout_s if tier == SecurityTier.TIER2_HMAC_CHALLENGE else self._tier1_timeout_s
-        expires_at = datetime.now(timezone.utc) + timedelta(seconds=ttl)
+        expires_at = datetime.now(UTC) + timedelta(seconds=ttl)
         diff_preview = diff_override if diff_override is not None else self.build_diff_preview(tool_name, arguments)
 
         challenge_code: str | None = None
@@ -310,7 +310,7 @@ class PolicyEngine:
         if pending is None:
             return False, "Onay istegi bulunamadi veya zaten islendi."
 
-        if datetime.now(timezone.utc) > pending.expires_at:
+        if datetime.now(UTC) > pending.expires_at:
             return False, "Onay suresi doldu (zaman asimi)."
 
         if not approved:

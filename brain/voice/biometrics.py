@@ -6,19 +6,24 @@ import asyncio
 import json
 import os
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import numpy as np
-import torch
-import torchaudio
+
+try:
+    import torch
+    import torchaudio
+
+    # SpeechBrain <=1.1.x probes torchaudio.list_audio_backends() at import time
+    if not hasattr(torchaudio, "list_audio_backends"):
+        torchaudio.list_audio_backends = lambda: ["soundfile"]
+except ImportError:
+    torch = None  # type: ignore[assignment]
+    torchaudio = None  # type: ignore[assignment]
 
 from brain.voice.audio_utils import pcm16_to_float32, wav_bytes_to_pcm16_16k
-
-# SpeechBrain <=1.1.x probes torchaudio.list_audio_backends() at import time
-if not hasattr(torchaudio, "list_audio_backends"):
-    torchaudio.list_audio_backends = lambda: ["soundfile"]
 
 
 @dataclass(slots=True)
@@ -56,6 +61,8 @@ class SpeakerVerifier:
     def ensure_loaded(self) -> None:
         if self._classifier is not None:
             return
+        if torch is None:
+            raise RuntimeError("PyTorch (brain[voice]) is required for ECAPA-TDNN biometrics.")
         try:
             from speechbrain.inference.speaker import EncoderClassifier
         except ImportError:
@@ -144,7 +151,7 @@ class SpeakerVerifier:
             "embedding_dim": int(len(centroid)),
             "embeddings": existing_embs[-12:],  # Keep latest 12 enrollment samples max
             "centroid": [float(x) for x in centroid],
-            "updated_at": datetime.now(timezone.utc).isoformat(),
+            "updated_at": datetime.now(UTC).isoformat(),
         }
         p.write_text(json.dumps(payload), encoding="utf-8")
         try:

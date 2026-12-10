@@ -17,6 +17,8 @@ Thumbs.db
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
 *.egg-info/
 .venv/
 venv/
@@ -27,13 +29,13 @@ tmp/
 # Android Build Artifacts
 android_hud/build/
 
-# Heavy Raw Media, Teardown Snapshots & Redundant Archives (keeps CAD sources, STL, STEP, DXF, docs renders)
+# Local Scratch & Raw Media Archives (canonical CAD/STL/STEP assets live in hardware/)
+/3Dprint/
+/cad/
+/hardware_teardown/
+/hardware/stl_assembled_preview/
 *.HEIC
 *.heic
 *.mp4
 *.zip
 JARVIS - Google Gemini.pdf
-3Dprint/3B_Kasa_Onizleme.html
-cad/borg_cube/
-cad/old-laptop-custom-case-model_files/
-cad/custom_laptop_showcase/preview_showcase_case.html
