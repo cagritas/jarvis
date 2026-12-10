@@ -7,6 +7,7 @@ import asyncio
 import json
 import re
 import shutil
+import sys
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -340,6 +341,11 @@ class WorktreeManager:
         if not cmd:
             return cmd
         head = cmd[0]
+        if head in {"python", "python3"}:
+            return [sys.executable, *cmd[1:]]
+        exe_candidate = Path(sys.executable).parent / head
+        if "/" not in head and exe_candidate.exists():
+            return [str(exe_candidate), *cmd[1:]]
         venv_candidate = Path("/opt/jarvis/venv/bin") / head
         if "/" not in head and venv_candidate.exists():
             return [str(venv_candidate), *cmd[1:]]

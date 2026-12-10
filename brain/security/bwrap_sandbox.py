@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import os
 import shutil
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -134,6 +135,9 @@ class BwrapSandbox:
         wt = self._validate_worktree_scope(worktree_dir, allowed_worktree_roots)
         wt_str = str(wt)
         py_path = f"{wt_str}:{wt_str}/src" if (wt / "src").is_dir() else wt_str
+        exe_bin = str(Path(sys.executable).parent)
+        host_path = os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin")
+        env_path = f"{exe_bin}:/opt/jarvis/venv/bin:/opt/jarvis/bin:{host_path}"
         cmd = [
             "bwrap",
             "--ro-bind", "/", "/",
@@ -147,7 +151,7 @@ class BwrapSandbox:
             "--setenv", "MYPY_CACHE_DIR", "/tmp/.mypy_cache",
             "--setenv", "PYTHONDONTWRITEBYTECODE", "1",
             "--setenv", "PYTHONPATH", py_path,
-            "--setenv", "PATH", "/opt/jarvis/venv/bin:/opt/jarvis/bin:/usr/local/bin:/usr/bin:/bin",
+            "--setenv", "PATH", env_path,
             "--unshare-pid",
             "--die-with-parent",
         ]
