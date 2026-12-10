@@ -100,3 +100,64 @@ CREATE TABLE IF NOT EXISTS procedural_playbooks (
 
 CREATE INDEX IF NOT EXISTS idx_procedural_playbooks_embedding_hnsw
     ON procedural_playbooks USING hnsw (embedding vector_cosine_ops);
+
+-- Phase 4B (v5.0.0): Persistent Local AI Software Company State & Compounding Engineering Lessons
+CREATE TABLE IF NOT EXISTS company_projects (
+    slug TEXT PRIMARY KEY,
+    repo_path TEXT NOT NULL,
+    default_branch TEXT NOT NULL DEFAULT 'main',
+    test_cmd JSONB NOT NULL DEFAULT '["pytest", "-q"]'::jsonb,
+    lint_cmd JSONB NOT NULL DEFAULT '["ruff", "check", "."]'::jsonb,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS company_missions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    project_slug TEXT NOT NULL REFERENCES company_projects(slug) ON DELETE RESTRICT,
+    title TEXT NOT NULL,
+    brief TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN (
+        'queued', 'architecting', 'coding', 'qa_fixing', 'reviewing',
+        'awaiting_ceo', 'merged', 'rejected', 'failed', 'cancelled'
+    )),
+    branch_name TEXT NOT NULL DEFAULT '',
+    worktree_path TEXT NOT NULL DEFAULT '',
+    arch_spec JSONB NOT NULL DEFAULT '{}'::jsonb,
+    qa_rounds INT NOT NULL DEFAULT 0,
+    review_score INT NULL,
+    review_verdict JSONB NOT NULL DEFAULT '{}'::jsonb,
+    final_diff TEXT NOT NULL DEFAULT '',
+    approval_id TEXT NULL,
+    error_message TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_company_missions_status_updated
+    ON company_missions (status, updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS company_tasks (
+    id TEXT NOT NULL,
+    mission_id UUID NOT NULL REFERENCES company_missions(id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    target_files JSONB NOT NULL DEFAULT '[]'::jsonb,
+    depends_on JSONB NOT NULL DEFAULT '[]'::jsonb,
+    status TEXT NOT NULL CHECK (status IN ('pending', 'running', 'done', 'failed')),
+    worker_slot INT NULL,
+    result_summary TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (mission_id, id)
+);
+
+CREATE TABLE IF NOT EXISTS engineering_lessons (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    project_slug TEXT NULL,
+    error_signature TEXT NOT NULL,
+    root_cause_tr TEXT NOT NULL,
+    fix_pattern_tr TEXT NOT NULL,
+    embedding vector(1024) NOT NULL,
+    hit_count INT NOT NULL DEFAULT 1,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_engineering_lessons_hnsw
+    ON engineering_lessons USING hnsw (embedding vector_cosine_ops);

@@ -14,6 +14,8 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.syntax import Syntax
 
+from brain import __version__
+
 console = Console()
 
 
@@ -68,7 +70,7 @@ async def run_cli(url: str, single_prompt: str | None = None, auto_mode: str | N
             Panel(
                 f"Oturum: [cyan]{session_id}[/cyan] | CPU: {tele.get('cpu_temp_c')}°C | "
                 f"RAM Bos: {tele.get('ram_available_gib')} GiB | GTT: {tele.get('gtt_used_gib')}/{tele.get('gtt_total_gib')} GiB",
-                title="[bold cyan]JARVIS Brain v3.0[/bold cyan]",
+                title=f"[bold cyan]JARVIS Brain v{__version__}[/bold cyan]",
             )
         )
 
@@ -82,6 +84,9 @@ async def run_cli(url: str, single_prompt: str | None = None, auto_mode: str | N
                 etype = env["event_type"]
                 pl = env.get("payload", {})
                 if etype == "sys.telemetry":
+                    continue
+                if etype == "company.stage":
+                    console.print(f"[bold magenta][Sirket :: {pl.get('stage')}][/bold magenta] {pl.get('label_tr')}")
                     continue
                 if etype == "brain.gear_selected":
                     console.print(f"[dim][Vites {pl.get('gear')}] {pl.get('reason')}[/dim]")
@@ -155,7 +160,7 @@ async def run_cli(url: str, single_prompt: str | None = None, auto_mode: str | N
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="JARVIS Brain v3.0 SynapseBus CLI")
+    parser = argparse.ArgumentParser(description=f"JARVIS Brain v{__version__} SynapseBus CLI")
     parser.add_argument("--url", default="ws://127.0.0.1:8000/ws/synapse", help="SynapseBus WebSocket URL")
     parser.add_argument("--prompt", default=None, help="Tek seferlik komut calistir ve cik")
     parser.add_argument("--auto-mode", choices=["approve_all", "reject_all"], default=None)

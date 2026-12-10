@@ -121,6 +121,29 @@ def greet(name: str) -> str:
     assert ops[1].kind == "edit"
     assert ops[1].path == "pkg/core.py"
 
+    # Also handle mismatched 2-bracket LLM output + nested fences cleanly
+    relaxed = (
+        '<<<FILE_WRITE path="pkg/x.py">>\n'
+        "```python\n"
+        "def ping() -> str:\n"
+        '    return "pong"\n'
+        "```\n"
+        "<<<END_FILE_WRITE>>\n\n"
+        '<<FILE_EDIT path="pkg/core.py">>\n'
+        "<<SEARCH>>\n"
+        "old()\n"
+        "<<REPLACE>>\n"
+        "new()\n"
+        "<<<END_FILE_EDIT>>\n"
+    )
+    ops2 = parse_agent_file_ops(relaxed)
+    assert len(ops2) == 2
+    assert ops2[0].kind == "write"
+    assert ops2[0].path == "pkg/x.py"
+    assert ops2[0].content.startswith("def ping() -> str:")
+    assert ops2[1].kind == "edit"
+    assert ops2[1].replace == "new()"
+
 
 @pytest.mark.asyncio
 async def test_worktree_isolation_fuzzy_edit_bwrap_and_merge(tmp_path: Path) -> None:

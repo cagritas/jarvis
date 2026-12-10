@@ -8,10 +8,23 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
-### Planned (Phase 4B / 5 / 6)
-- Multi-agent `CompanyOrchestrator` (`Architect -> Parallel Coders -> QA Auto-Fix -> Principal Reviewer -> CEO Merge Gate`) in `brain/company/` (`v5.0.0`).
+### Planned (Phase 5 / 6)
 - `/studio` Web Mission Control UI and MacBook IDE MCP bridge (`v5.1.0`).
-- Compounding `engineering_lessons` distillation and autonomous nightly R&D (`v5.2.0`).
+- Compounding `engineering_lessons` analytics and autonomous nightly R&D (`v5.2.0`).
+
+---
+
+## [5.0.0] - 2026-12-10
+
+Autonomous 5-Agent Local AI Software Company & OpenGL HUD v3
+
+### Added
+- **PostgreSQL DevCompany State Machine & Self-Learning Lessons** ([`brain/memory/schema.sql`](brain/memory/schema.sql), [`brain/memory/hippocampus.py`](brain/memory/hippocampus.py)): Added `company_projects`, `company_missions`, `company_tasks`, and `pgvector` HNSW-indexed `engineering_lessons` tables so every QA auto-fix teaches future Architect and Coder runs.
+- **5-Agent Local Orchestrator (`Architect → 2x Parallel Coders → 1.7B Analyst + QA Auto-Fix → Principal Reviewer → CEO Gate`)** ([`brain/company/orchestrator.py`](brain/company/orchestrator.py), [`brain/company/specs.py`](brain/company/specs.py), [`brain/company/prompts.py`](brain/company/prompts.py)):
+  - Shares an immutable leading `RepoMap` + constitution prefix across roles (`cache_prompt: true`) to prevent KV-cache thrashing on dual-slot `Qwen3-Coder-30B-A3B`.
+  - Schedules validated topological DAG waves concurrently across `--parallel 2` slots, compresses test/lint failures via `Qwen3-1.7B` (`port 8084`), loops QA auto-fix up to 4 rounds inside `--unshare-net` `bubblewrap`, runs Principal Reviewer audits (with 1 automatic revision cycle if blocking issues are found), and converges on a single Tier-1 `company_ceo_merge` approval gate.
+- **DevCompany REST APIs, CLI & Live OpenGL HUD v3 (`versionCode=3`)** ([`brain/api/server.py`](brain/api/server.py), [`brain/api/protocol.py`](brain/api/protocol.py), [`brain/cli/jarvis_cli.py`](brain/cli/jarvis_cli.py), [`android_hud/src/com/jarvis/hud/MainActivity.java`](android_hud/src/com/jarvis/hud/MainActivity.java)): Added `/v1/company/projects`, `/v1/company/missions`, `/approve`, `/cancel`, `company.stage` SynapseBus broadcasts, and updated the `40 KB` OpenGL ES 2.0 Android HUD (`5.0-opengl`) to display live DevCompany department transitions at 60+ FPS.
+- **Orchestrator Integration Suite & Live Offline E2E Verification** ([`brain/tests/test_company_orchestrator.py`](brain/tests/test_company_orchestrator.py)): Verified DAG cycle detection, parallel 2-slot coding, 1.7B failure compression + QA auto-fix, reviewer revision loop, CEO `--no-ff` merge, and a 100% offline (`ai_mode="local_only"`) multi-file engineering mission on `jarvis`.
 
 ---
 
@@ -101,7 +114,8 @@ Hardware Conversion, Linux BIOS Flash & 3D Panoramic Wall Chassis
 
 ---
 
-[Unreleased]: https://github.com/cagritas/jarvis/compare/v4.6.0...HEAD
+[Unreleased]: https://github.com/cagritas/jarvis/compare/v5.0.0...HEAD
+[5.0.0]: https://github.com/cagritas/jarvis/releases/tag/v5.0.0
 [4.6.0]: https://github.com/cagritas/jarvis/releases/tag/v4.6.0
 [4.5.0]: https://github.com/cagritas/jarvis/releases/tag/v4.5.0
 [4.4.0]: https://github.com/cagritas/jarvis/tree/v4.5.0/android_hud

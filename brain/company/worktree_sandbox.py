@@ -15,13 +15,18 @@ from brain.security.bwrap_sandbox import BwrapSandbox
 from brain.security.policy_engine import _SENSITIVE_FILE_PATTERNS
 
 _FILE_WRITE_RE = re.compile(
-    r'<<<FILE_WRITE\s+path=["\']([^"\']+)["\']\s*>>>\r?\n(.*?)\r?\n<<<END_FILE_WRITE>>>',
+    r'<{2,4}\s*FILE_WRITE\s+path=["\']?([^"\'>\r\n]+?)["\']?\s*>{2,4}\r?\n(.*?)(?:\r?\n<{2,4}\s*(?:END_FILE_WRITE|/FILE_WRITE)\s*>{2,4}|(?=\r?\n<{2,4}\s*FILE_(?:WRITE|EDIT)\b)|$)',
     re.DOTALL,
 )
 _FILE_EDIT_RE = re.compile(
-    r'<<<FILE_EDIT\s+path=["\']([^"\']+)["\']\s*>>>\r?\n<<<SEARCH>>>\r?\n(.*?)\r?\n<<<REPLACE>>>\r?\n(.*?)\r?\n<<<END_FILE_EDIT>>>',
+    r'<{2,4}\s*FILE_EDIT\s+path=["\']?([^"\'>\r\n]+?)["\']?\s*>{2,4}\r?\n<{2,4}\s*SEARCH\s*>{2,4}\r?\n(.*?)\r?\n<{2,4}\s*REPLACE\s*>{2,4}\r?\n(.*?)(?:\r?\n<{2,4}\s*(?:END_FILE_EDIT|/FILE_EDIT)\s*>{2,4}|(?=\r?\n<{2,4}\s*FILE_(?:WRITE|EDIT)\b)|$)',
     re.DOTALL,
 )
+_MD_NAMED_FENCE_RE = re.compile(
+    r'(?:^|\r?\n)(?:#+\s*(?:FILE|File|Dosya)\s*:\s*`?([A-Za-z0-9_./-]+\.[A-Za-z0-9]+)`?\s*\r?\n)?```[A-Za-z0-9_-]*(?:\s+path=["\']?([A-Za-z0-9_./-]+\.[A-Za-z0-9]+)["\']?)?\r?\n(.*?)\r?\n```',
+    re.DOTALL,
+)
+_FENCED_CODE_RE = re.compile(r"```(?:python|py|typescript|ts|javascript|js|java|sql)?\r?\n(.*?)\r?\n```", re.DOTALL)
 
 
 @dataclass(slots=True)
@@ -78,16 +83,35 @@ def _slugify(raw: str) -> str:
     return (cleaned or "mission")[:32]
 
 
-def parse_agent_file_ops(text: str) -> list[FileEditOp]:
-    """Parse structured FILE_WRITE / FILE_EDIT blocks (or JSON fallback) from LLM output."""
+def _clean_code_body(raw_body: str, ensure_trailing_nl: bool = True) -> str:
+    """Strip nested markdown code fences or stray delimiter lines from parsed file content."""
+    lines = raw_body.splitlines()
+    while lines and re.match(r"^\s*```[A-Za-z0-9_-]*\s*$", lines[0]):
+        lines.pop(0)
+    while lines and (
+        re.match(r"^\s*```\s*$", lines[-1])
+        or re.match(r"^\s*<{2,4}\s*(?:END_FILE_WRITE|END_FILE_EDIT|/FILE_WRITE|/FILE_EDIT|END_REPLACE)\s*>{2,4}\s*$", lines[-1])
+    ):
+        lines.pop()
+    cleaned = "\n".join(lines)
+    if ensure_trailing_nl and cleaned and not cleaned.endswith("\n"):
+        cleaned += "\n"
+    return cleaned
+
+
+def parse_agent_file_ops(text: str, default_target_path: str | None = None) -> list[FileEditOp]:
+    """Parse structured FILE_WRITE / FILE_EDIT blocks (with tolerant brackets, named fences, JSON & fallback)."""
     ops: list[FileEditOp] = []
     # Preserve appearance order using match start offsets
     raw_matches: list[tuple[int, FileEditOp]] = []
     for m in _FILE_WRITE_RE.finditer(text):
-        raw_matches.append((m.start(), FileEditOp(kind="write", path=m.group(1).strip(), content=m.group(2) + "\n")))
+        body = _clean_code_body(m.group(2), ensure_trailing_nl=True)
+        raw_matches.append((m.start(), FileEditOp(kind="write", path=m.group(1).strip(), content=body)))
     for m in _FILE_EDIT_RE.finditer(text):
+        search_txt = _clean_code_body(m.group(2), ensure_trailing_nl=False)
+        replace_txt = _clean_code_body(m.group(3), ensure_trailing_nl=False)
         raw_matches.append(
-            (m.start(), FileEditOp(kind="edit", path=m.group(1).strip(), search=m.group(2), replace=m.group(3)))
+            (m.start(), FileEditOp(kind="edit", path=m.group(1).strip(), search=search_txt, replace=replace_txt))
         )
 
     if raw_matches:
@@ -119,6 +143,22 @@ def parse_agent_file_ops(text: str) -> list[FileEditOp]:
                         )
             except json.JSONDecodeError:
                 pass
+    if ops:
+        return ops
+
+    # Named markdown fences: "### FILE: pkg/foo.py\n```python..." or "```python path="pkg/foo.py""
+    for m in _MD_NAMED_FENCE_RE.finditer(text):
+        fpath = (m.group(1) or m.group(2) or "").strip()
+        if fpath:
+            ops.append(FileEditOp(kind="write", path=fpath, content=_clean_code_body(m.group(3), ensure_trailing_nl=True)))
+    if ops:
+        return ops
+
+    # Single-target fallback if model emitted a clean fenced code block without file markers
+    if default_target_path and "<<<NO_CHANGES>>>" not in text:
+        blocks = _FENCED_CODE_RE.findall(text)
+        if len(blocks) == 1 and len(blocks[0].strip()) >= 15:
+            return [FileEditOp(kind="write", path=default_target_path, content=_clean_code_body(blocks[0], ensure_trailing_nl=True))]
     return ops
 
 
@@ -315,6 +355,17 @@ class WorktreeManager:
         timeout_s: float = 90.0,
     ) -> VerificationReport:
         """Run lint/type/tests inside network-disabled bwrap worktree sandbox."""
+        if lint_cmd and Path(lint_cmd[0]).name == "ruff" and "check" in lint_cmd:
+            ruff_bin = self._resolve_tool_argv(lint_cmd)[0]
+            await sandbox.run_worktree_cmd(
+                argv=[ruff_bin, "check", "--fix", "--quiet", "."],
+                worktree_dir=handle.worktree_path,
+                cwd=str(handle.worktree_path),
+                timeout_s=20.0,
+                allow_network=False,
+                allowed_worktree_roots=(self._worktrees_root,),
+            )
+
         checks: list[tuple[str, list[str]]] = []
         if lint_cmd:
             checks.append(("lint", self._resolve_tool_argv(lint_cmd)))

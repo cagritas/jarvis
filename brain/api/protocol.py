@@ -25,6 +25,7 @@ class SynapseEventType(StrEnum):
     APPROVAL_RESOLVED = "gate.approval_res"
     TELEMETRY_TICK = "sys.telemetry"          # CPU/NVMe °C, GTT VRAM, RAM, tok/s
     SYSTEM_LIFECYCLE = "sys.lifecycle"        # Boot / shutdown / standby animations for HUD
+    COMPANY_STAGE = "company.stage"           # DevCompany phase updates for CLI/HUD/Studio
     ERROR = "sys.error"
 
 

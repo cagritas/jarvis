@@ -133,6 +133,7 @@ class BwrapSandbox:
         """Construct bubblewrap vector: read-only OS root, writable worktree bind only, net isolated."""
         wt = self._validate_worktree_scope(worktree_dir, allowed_worktree_roots)
         wt_str = str(wt)
+        py_path = f"{wt_str}:{wt_str}/src" if (wt / "src").is_dir() else wt_str
         cmd = [
             "bwrap",
             "--ro-bind", "/", "/",
@@ -145,6 +146,7 @@ class BwrapSandbox:
             "--setenv", "RUFF_CACHE_DIR", "/tmp/.ruff_cache",
             "--setenv", "MYPY_CACHE_DIR", "/tmp/.mypy_cache",
             "--setenv", "PYTHONDONTWRITEBYTECODE", "1",
+            "--setenv", "PYTHONPATH", py_path,
             "--setenv", "PATH", "/opt/jarvis/venv/bin:/opt/jarvis/bin:/usr/local/bin:/usr/bin:/bin",
             "--unshare-pid",
             "--die-with-parent",
@@ -185,8 +187,12 @@ class BwrapSandbox:
         else:
             exec_argv = list(argv)
             proc_cwd = cwd or str(wt)
+            wt_str = str(wt)
+            py_path = f"{wt_str}:{wt_str}/src" if (wt / "src").is_dir() else wt_str
+            existing_pp = os.environ.get("PYTHONPATH", "")
             proc_env = {
                 **os.environ,
+                "PYTHONPATH": f"{py_path}:{existing_pp}" if existing_pp else py_path,
                 "PYTHONDONTWRITEBYTECODE": "1",
             }
 

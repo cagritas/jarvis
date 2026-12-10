@@ -139,8 +139,8 @@ class PolicyEngine:
             # Memory upserts/recalls are safe structured DB operations
             return SecurityTier.TIER0_READONLY, action or "recall"
 
-        if tool_name == "escalate_to_antigravity":
-            return SecurityTier.TIER1_DIFF_APPROVAL, "escalate"
+        if tool_name in {"escalate_to_antigravity", "company_ceo_merge"}:
+            return SecurityTier.TIER1_DIFF_APPROVAL, action or "escalate"
 
         if tool_name == "workspace_fs_git":
             if action in {"read_file", "list_dir", "git_status", "git_diff"}:
@@ -255,12 +255,14 @@ class PolicyEngine:
         action: str,
         arguments: dict[str, Any],
         tier: SecurityTier,
+        summary_override: str | None = None,
+        diff_override: str | None = None,
     ) -> ApprovalRequestPayload:
         """Register a pending Tier 1 or Tier 2 approval and return the bus payload."""
         approval_id = uuid4().hex[:12]
         ttl = self._tier2_timeout_s if tier == SecurityTier.TIER2_HMAC_CHALLENGE else self._tier1_timeout_s
         expires_at = datetime.now(timezone.utc) + timedelta(seconds=ttl)
-        diff_preview = self.build_diff_preview(tool_name, arguments)
+        diff_preview = diff_override if diff_override is not None else self.build_diff_preview(tool_name, arguments)
 
         challenge_code: str | None = None
         if tier == SecurityTier.TIER2_HMAC_CHALLENGE:
@@ -268,7 +270,7 @@ class PolicyEngine:
 
         path_hint = arguments.get("path") or arguments.get("command") or tool_name
         tier_label = "Seviye 2 (Kriptografik Kilit)" if tier == SecurityTier.TIER2_HMAC_CHALLENGE else "Seviye 1 (Onayli Degisiklik)"
-        summary_tr = f"{tier_label}: {tool_name}.{action} -> {path_hint}"
+        summary_tr = summary_override or f"{tier_label}: {tool_name}.{action} -> {path_hint}"
 
         self._pending[approval_id] = PendingApproval(
             approval_id=approval_id,

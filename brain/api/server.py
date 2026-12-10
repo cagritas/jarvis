@@ -26,6 +26,8 @@ from brain.api.protocol import (
     SynapseEnvelope,
     SynapseEventType,
 )
+from brain.company.orchestrator import CompanyOrchestrator
+from brain.company.specs import CompanyMissionRequest, CompanyProjectRequest
 from brain.config import BrainSettings, ensure_hmac_secret, ensure_hud_token, get_settings
 from brain.core.cortex_router import CortexRouter
 from brain.core.executive_loop import ExecutiveLoop
@@ -150,7 +152,11 @@ class SynapseBus:
 
     async def publish(self, env: SynapseEnvelope) -> None:
         raw = env.model_dump(mode="json")
-        if env.event_type in {SynapseEventType.TELEMETRY_TICK, SynapseEventType.SYSTEM_LIFECYCLE}:
+        if env.event_type in {
+            SynapseEventType.TELEMETRY_TICK,
+            SynapseEventType.SYSTEM_LIFECYCLE,
+            SynapseEventType.COMPANY_STAGE,
+        }:
             targets = set(self._all_sockets)
         else:
             targets = set(self._by_session.get(env.session_id, ())) | set(self._hud_sockets)
@@ -207,6 +213,13 @@ class BrainRuntime:
             hippocampus=self.hippocampus,
             router=CortexRouter(),
         )
+        self.company = CompanyOrchestrator(
+            settings=settings,
+            policy=self.policy,
+            sandbox=self.sandbox,
+            hippocampus=self.hippocampus,
+            emit=self.bus.publish,
+        )
         self.voice: Any = None
         if settings.enable_voice:
             from brain.voice.session_controller import VoiceRuntime
@@ -241,6 +254,7 @@ class BrainRuntime:
                 await self._telemetry_task
             except asyncio.CancelledError:
                 pass
+        await self.company.close()
         await self.loop.close()
         await self.hippocampus.close()
         await self.embedder.close()
@@ -392,10 +406,66 @@ def create_app(settings: BrainSettings | None = None) -> FastAPI:
                 speaker_verified=body.speaker_verified,
                 speaker_score=body.speaker_score,
             )
-        found = runtime.loop.resolve_approval(body)
+        found = runtime.loop.resolve_approval(body) or await runtime.company.resolve_approval(body)
         if not found:
             raise HTTPException(status_code=404, detail="Aktif onay istegi bulunamadi.")
         return {"status": "submitted", "approval_id": approval_id}
+
+    @app.post("/v1/company/projects")
+    async def register_company_project(req: CompanyProjectRequest) -> dict[str, Any]:
+        return await runtime.company.register_project(
+            slug=req.slug,
+            repo_path=req.repo_path,
+            default_branch=req.default_branch,
+            test_cmd=req.test_cmd,
+            lint_cmd=req.lint_cmd,
+        )
+
+    @app.get("/v1/company/projects")
+    async def list_company_projects() -> dict[str, Any]:
+        return {"projects": await runtime.company.list_projects()}
+
+    @app.post("/v1/company/missions")
+    async def create_company_mission(req: CompanyMissionRequest) -> dict[str, Any]:
+        try:
+            return await runtime.company.start_mission(
+                project_slug=req.project_slug,
+                title=req.title,
+                brief=req.brief,
+                background=True,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+
+    @app.get("/v1/company/missions")
+    async def list_company_missions(limit: int = 20) -> dict[str, Any]:
+        return {"missions": await runtime.company.list_missions(limit=max(1, min(100, limit)))}
+
+    @app.get("/v1/company/missions/{mission_id}")
+    async def get_company_mission(mission_id: str) -> dict[str, Any]:
+        mission = await runtime.company.get_mission(mission_id)
+        if mission is None:
+            raise HTTPException(status_code=404, detail="Sirket gorevi bulunamadi.")
+        return mission
+
+    @app.post("/v1/company/missions/{mission_id}/approve")
+    async def approve_company_mission(mission_id: str, body: dict[str, Any]) -> dict[str, Any]:
+        approved = bool(body.get("approved", True))
+        reason = body.get("reason")
+        ok = await runtime.company.approve_mission(
+            mission_id=mission_id,
+            approved=approved,
+            reason=str(reason) if reason is not None else None,
+            source_channel=str(body.get("source_channel", "rest")),
+        )
+        if not ok:
+            raise HTTPException(status_code=404, detail="Onay bekleyen sirket gorevi bulunamadi.")
+        return {"status": "submitted", "mission_id": mission_id, "approved": approved}
+
+    @app.post("/v1/company/missions/{mission_id}/cancel")
+    async def cancel_company_mission(mission_id: str) -> dict[str, Any]:
+        await runtime.company.cancel_mission(mission_id)
+        return {"status": "cancelled", "mission_id": mission_id}
 
     @app.get("/v1/voice/status")
     async def voice_status() -> dict[str, Any]:
@@ -497,7 +567,8 @@ def create_app(settings: BrainSettings | None = None) -> FastAPI:
 
                 if mtype == "approval.resolve":
                     res = ApprovalResolutionPayload(**payload)
-                    runtime.loop.resolve_approval(res)
+                    if not runtime.loop.resolve_approval(res):
+                        await runtime.company.resolve_approval(res)
                 elif mtype == "user.input":
                     prompt_text = str(payload.get("message", "")).strip()
                     if not prompt_text:

@@ -1,6 +1,6 @@
 # J.A.R.V.I.S. — 32 GB Local AI Wall-PC & OpenGL Neural Core HUD
 
-[![Version v4.6.0](https://img.shields.io/badge/Version-v4.6.0-ff1f3d.svg)](CHANGELOG.md)
+[![Version v5.0.0](https://img.shields.io/badge/Version-v5.0.0-ff1f3d.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-ff1f3d.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB.svg)](https://www.python.org/)
 [![Vulkan 1.4](https://img.shields.io/badge/Vulkan-1.4%20RADV%20Renoir-AC162C.svg)](infra/brain_stack/systemd/jarvis-llm.service)
@@ -36,7 +36,8 @@
 | **Embeddings & Search** | Local `bge-m3-Q8_0` (`1024-dim`, `port 8083`) + containerized `SearXNG` (`port 8082`) | `82–182 ms` concurrent 1024-dim embedding, zero cloud search dependency |
 | **Temporal & Self-Learning Memory** | [`PostgreSQL 16 + pgvector` HNSW](brain/memory/schema.sql) | Working + Episodic + Temporal Knowledge Graph (`valid_from` / `superseded_by`) + Playbooks |
 | **Zero-Trust Gatekeeper** | Kernel [`bubblewrap` (`--ro-bind / /`)](brain/security/bwrap_sandbox.py) + 3-Tier Policy + 4-digit `HMAC-SHA256` | Autonomous Tier-0 reads, Diff-gated Tier-1 writes, Cryptographic Tier-2 deletes |
-| **Native OpenGL ES 2.0 HUD** | [`android_hud/`](android_hud/) pure Java + GLSL (`4` draw calls/frame, `40 KB` APK) | **`60.85 FPS`** locked on Mali-400 MP2, **`18.5 MB` RAM**, `0.00%` janky frames |
+| **Autonomous AI Software Company** | [`brain/company/`](brain/company/) (`Architect → 2x Parallel Coders → 1.7B Analyst + QA → Principal Reviewer → CEO Gate`) | 100% offline `git worktree` + `--unshare-net` `bwrap`, compounding `pgvector` `engineering_lessons` |
+| **Native OpenGL ES 2.0 HUD** | [`android_hud/`](android_hud/) pure Java + GLSL (`4` draw calls/frame, `40 KB` APK, `v5.0`) | **`60.85 FPS`** locked on Mali-400 MP2, **`18.5 MB` RAM**, live DevCompany stage mirroring |
 | **Hardware & Wall Chassis** | HP 89FC (`BIOS F.23` updated on Linux), `32 GB DDR4-3200`, `amdgpu.gttsize=24576` | `47.8°C` idle (`0 RPM` passive silent), `63.9°C` under full dual-LLM stress |
 
 ---

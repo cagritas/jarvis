@@ -675,9 +675,9 @@ public class MainActivity extends Activity implements SynapseWsClient.Listener, 
 
         final String[] steps = new String[] {
             "[01/04] VULKAN 1.4 RENOIR :: 24.0 GiB GTT ATEŞLENİYOR",
-            "[02/04] QWEN3-30B-A3B UD-Q3_K_XL :: NÖRAL MATRİS SENKRON",
-            "[03/04] ANTIGRAVITY CLI GEMINI 4 PRO :: HİBRİT KÖPRÜ AKTİF",
-            "[ONLINE] J.A.R.V.I.S. SİSTEMİ HAZIR — HOŞ GELDİN ÇAĞRI"
+            "[02/04] QWEN3-CODER-30B + 1.7B :: ÇİFT MODEL SENKRON",
+            "[03/04] DEVCOMPANY & PGVECTOR :: OTONOM MÜHENDİSLİK HAZIR",
+            "[ONLINE] J.A.R.V.I.S. v5.0 HAZIR — HOŞ GELDİN ÇAĞRI"
         };
         for (int i = 0; i < steps.length; i++) {
             final String msg = steps[i];
@@ -798,7 +798,7 @@ public class MainActivity extends Activity implements SynapseWsClient.Listener, 
                 if (destroyed) return;
                 mainHandler.removeCallbacks(disconnectStandbyRunnable);
                 connLabelView.setText("CANLI");
-                linkTagView.setText(isUsbTunnel ? "NEURAL CORE v4.4 // GLES2 USB" : "NEURAL CORE v4.4 // GLES2 LAN");
+                linkTagView.setText(isUsbTunnel ? "NEURAL CORE v5.0 // GLES2 USB" : "NEURAL CORE v5.0 // GLES2 LAN");
             }
         });
     }
@@ -845,6 +845,20 @@ public class MainActivity extends Activity implements SynapseWsClient.Listener, 
             int g = pl.optInt("gear", 1);
             setVisualState("gear2", g >= 2 ? ("VİTES " + g + " // DÜŞÜNÜYOR") : "ANALİZ EDİYOR");
             if (renderer != null) renderer.pulseEnergy(0.45f);
+        } else if ("company.stage".equals(et)) {
+            String stage = pl.optString("stage", "");
+            String label = pl.optString("label_tr", "ŞİRKET ÇALIŞIYOR");
+            if ("reviewing".equals(stage) || "qa_fixing".equals(stage)) {
+                setVisualState("research", label);
+            } else if ("merged".equals(stage)) {
+                setVisualState("idle", label);
+            } else if ("failed".equals(stage) || "rejected".equals(stage)) {
+                setVisualState("approval", label);
+            } else {
+                setVisualState("gear2", label);
+            }
+            engineTagView.setText("DEVCOMPANY // QWEN3-CODER-30B + 1.7B");
+            if (renderer != null) renderer.pulseEnergy(0.75f);
         } else if ("brain.thought_step".equals(et)) {
             if (renderer != null) renderer.pulseEnergy(0.42f);
         } else if ("tool.started".equals(et)) {
@@ -866,7 +880,7 @@ public class MainActivity extends Activity implements SynapseWsClient.Listener, 
                 ? String.format(Locale.US, "%.2f", tm.optDouble("predicted_per_second")) : "--";
             lastLlmMetrics = "TTFT " + ttft + " ms // " + tps + " tok/s";
             metricsView.setText(currentFps + " FPS // " + lastLlmMetrics);
-            engineTagView.setText("QWEN3 UD-Q3 // PGVECTOR");
+            engineTagView.setText("QWEN3-CODER-30B + 1.7B // PGVECTOR");
             setVisualState("idle", "ÇEVRİMİÇİ");
         } else if ("gate.approval_req".equals(et)) {
             showApproval(pl);

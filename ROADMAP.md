@@ -54,11 +54,11 @@ This roadmap tracks every phase from raw laptop teardown and 3D CAD fabrication 
 
 ---
 
-## Phase 4: Local AI Software Company Orchestration & CAD/GUI Automation *(Next)*
-- [ ] **Code Intelligence & Isolated Sandbox Tools:** AST Repo-Map generator (`repo_map`), `ripgrep` code search, `git worktree` isolated task branches, and autonomous test/lint runner (`pytest`, `ruff`, `javac`)
-- [ ] **JARVIS DevCompany Multi-Agent Orchestrator (`brain/company/`):** PostgreSQL-backed persistent jobs (`Architect → Parallel Coders → QA Auto-Fix Loop [<=4 rounds] → Senior Reviewer → CEO Merge Gate`) driven 100% locally by the `Qwen3-Coder-30B` + `Qwen3-1.7B` fleet with live Alcatel HUD state mirroring
-- [ ] **Parametric CAD (`build123d`) & Approved X11 GUI Control (`mss` + `xdotool`)**
-- [ ] **Daily Active Bridges:** Telegram Bot (text/voice/diff approval buttons), proactive scheduler & morning briefings
+## Phase 4: Local AI Software Company Orchestration & CAD/GUI Automation *(Core Orchestrator Completed)*
+- [x] **Code Intelligence & Isolated Sandbox Tools (`v4.6.0`):** AST Repo-Map generator (`code_intel`), `ripgrep` code search, `git worktree` isolated task branches, and network-disabled `bwrap --unshare-net` lint/test verification (`pytest`, `ruff`, `mypy`)
+- [x] **JARVIS DevCompany Multi-Agent Orchestrator (`v5.0.0`, `brain/company/`):** PostgreSQL-backed persistent jobs (`Architect → Parallel Coders [2 slots] → 1.7B Analyst + QA Auto-Fix Loop [<=4 rounds] → Principal Reviewer → CEO Merge Gate`) driven 100% locally with compounding `engineering_lessons` and live Alcatel HUD state mirroring
+- [ ] **Phase 5 (`v5.1.0`) Active Bridges:** `/studio` Web Mission Control UI & MacBook IDE MCP + OpenAI local model gateway
+- [ ] **Parametric CAD (`build123d`) & Nightly Growth Mode (`v5.2.0`)**
 
 ---
 

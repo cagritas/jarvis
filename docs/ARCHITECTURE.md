@@ -47,3 +47,14 @@ Every tool call from the LLM passes through [`PolicyEngine.classify()`](../brain
 [`server.py`](../brain/api/server.py) exposes REST (`/v1/chat`, `/v1/approvals/{id}`, `/v1/devices/heartbeat`, `/v1/hud/effect`, `/health`) and WebSocket (`/ws/synapse`).
 - Clients connecting with `?mode=hud` mirror cognitive state events across sessions without mixing chat transcripts.
 - Non-loopback requests are guarded by CIDR allowlists (`allowed_lan_cidrs`) and constant-time `hmac.compare_digest` verification of `X-Jarvis-Token` / `?token=`.
+
+---
+
+## 6. Local AI Software Company (`brain/company/`, v5.0.0)
+
+Designed specifically for single-channel APU KV-cache physics (`~100 tok/s` prefill, `32,768` unified context across `--parallel 2` slots):
+
+1. **Pinned Shared Mission Prefix (`prompts.py`):** Every role (`Architect`, `Coder`, `QA`, `Principal Reviewer`) receives the identical leading system constitution + `<2,000`-token AST `RepoMap` (`code_intel.py`) + recalled `engineering_lessons` before its role turn, preserving `llama-server` KV cache across handoffs.
+2. **Parallel Slot Coding (`orchestrator.py`):** Independent DAG waves run concurrently across `Qwen3-Coder-30B-A3B` `--parallel 2` slots while writing atomically into an isolated `git worktree` (`jarvis/<id>-<slug>`).
+3. **Two-Zone Zero-Trust Sandbox (`worktree_sandbox.py`, `bwrap_sandbox.py`):** `lint` + `pytest` run autonomously inside `bwrap --ro-bind / / --bind <worktree> <worktree> --unshare-net`. On any failure, `Qwen3-1.7B` (`port 8084`) distills noisy logs into a compact `QADiagnostic` JSON for the QA Auto-Fix loop (`<=4` rounds), persisting resolved bug patterns to `engineering_lessons` (`pgvector` HNSW).
+4. **Single CEO Merge Gate:** Once QA passes and `Principal Reviewer` scores `>= 85/100`, a single unified diff + audit verdict is emitted as a Tier-1 approval (`company_ceo_merge`) on SynapseBus (`REST`, `CLI`, and `61 FPS` Android HUD).

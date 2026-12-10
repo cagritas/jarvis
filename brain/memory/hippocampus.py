@@ -513,3 +513,322 @@ class Hippocampus:
                 failure_type,
                 json.dumps(diagnostic_context, ensure_ascii=False),
             )
+
+    @staticmethod
+    def _decode_json_val(raw: Any, default: Any) -> Any:
+        if raw is None:
+            return default
+        if isinstance(raw, str):
+            try:
+                return json.loads(raw)
+            except Exception:
+                return default
+        return raw
+
+    async def upsert_company_project(
+        self,
+        slug: str,
+        repo_path: str,
+        default_branch: str = "main",
+        test_cmd: list[str] | None = None,
+        lint_cmd: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Register or update a git repository managed by JARVIS DevCompany."""
+        pool = self._require_pool()
+        t_cmd = test_cmd or ["pytest", "-q"]
+        l_cmd = lint_cmd or ["ruff", "check", "."]
+        async with pool.acquire() as conn:
+            await conn.execute(
+                """
+                INSERT INTO company_projects (slug, repo_path, default_branch, test_cmd, lint_cmd)
+                VALUES ($1, $2, $3, $4::jsonb, $5::jsonb)
+                ON CONFLICT (slug) DO UPDATE SET
+                    repo_path = EXCLUDED.repo_path,
+                    default_branch = EXCLUDED.default_branch,
+                    test_cmd = EXCLUDED.test_cmd,
+                    lint_cmd = EXCLUDED.lint_cmd
+                """,
+                slug,
+                repo_path,
+                default_branch,
+                json.dumps(t_cmd, ensure_ascii=False),
+                json.dumps(l_cmd, ensure_ascii=False),
+            )
+        return {
+            "slug": slug,
+            "repo_path": repo_path,
+            "default_branch": default_branch,
+            "test_cmd": t_cmd,
+            "lint_cmd": l_cmd,
+        }
+
+    async def get_company_project(self, slug: str) -> dict[str, Any] | None:
+        pool = self._require_pool()
+        async with pool.acquire() as conn:
+            r = await conn.fetchrow(
+                "SELECT slug, repo_path, default_branch, test_cmd, lint_cmd, created_at FROM company_projects WHERE slug = $1",
+                slug,
+            )
+        if not r:
+            return None
+        return {
+            "slug": r["slug"],
+            "repo_path": r["repo_path"],
+            "default_branch": r["default_branch"],
+            "test_cmd": self._decode_json_val(r["test_cmd"], ["pytest", "-q"]),
+            "lint_cmd": self._decode_json_val(r["lint_cmd"], ["ruff", "check", "."]),
+            "created_at": r["created_at"].astimezone(timezone.utc).isoformat(),
+        }
+
+    async def list_company_projects(self) -> list[dict[str, Any]]:
+        pool = self._require_pool()
+        async with pool.acquire() as conn:
+            rows = await conn.fetch(
+                "SELECT slug, repo_path, default_branch, test_cmd, lint_cmd, created_at FROM company_projects ORDER BY created_at DESC"
+            )
+        return [
+            {
+                "slug": r["slug"],
+                "repo_path": r["repo_path"],
+                "default_branch": r["default_branch"],
+                "test_cmd": self._decode_json_val(r["test_cmd"], ["pytest", "-q"]),
+                "lint_cmd": self._decode_json_val(r["lint_cmd"], ["ruff", "check", "."]),
+                "created_at": r["created_at"].astimezone(timezone.utc).isoformat(),
+            }
+            for r in rows
+        ]
+
+    async def create_company_mission(self, project_slug: str, title: str, brief: str) -> str:
+        pool = self._require_pool()
+        mid = uuid.uuid4()
+        async with pool.acquire() as conn:
+            await conn.execute(
+                """
+                INSERT INTO company_missions (id, project_slug, title, brief, status)
+                VALUES ($1, $2, $3, $4, 'queued')
+                """,
+                mid,
+                project_slug,
+                title[:200],
+                brief,
+            )
+        return str(mid)
+
+    async def update_company_mission(self, mission_id: str, **fields: Any) -> None:
+        allowed = {
+            "status",
+            "branch_name",
+            "worktree_path",
+            "arch_spec",
+            "qa_rounds",
+            "review_score",
+            "review_verdict",
+            "final_diff",
+            "approval_id",
+            "error_message",
+        }
+        updates = {k: v for k, v in fields.items() if k in allowed}
+        if not updates:
+            return
+        pool = self._require_pool()
+        set_clauses: list[str] = ["updated_at = NOW()"]
+        params: list[Any] = [uuid.UUID(mission_id)]
+        idx = 2
+        for col, val in updates.items():
+            if col in {"arch_spec", "review_verdict"}:
+                set_clauses.append(f"{col} = ${idx}::jsonb")
+                params.append(json.dumps(val, ensure_ascii=False))
+            else:
+                set_clauses.append(f"{col} = ${idx}")
+                params.append(val)
+            idx += 1
+        sql = f"UPDATE company_missions SET {', '.join(set_clauses)} WHERE id = $1"
+        async with pool.acquire() as conn:
+            await conn.execute(sql, *params)
+
+    def _row_to_mission_dict(self, r: asyncpg.Record) -> dict[str, Any]:
+        return {
+            "id": str(r["id"]),
+            "project_slug": r["project_slug"],
+            "title": r["title"],
+            "brief": r["brief"],
+            "status": r["status"],
+            "branch_name": r["branch_name"],
+            "worktree_path": r["worktree_path"],
+            "arch_spec": self._decode_json_val(r["arch_spec"], {}),
+            "qa_rounds": int(r["qa_rounds"]),
+            "review_score": r["review_score"],
+            "review_verdict": self._decode_json_val(r["review_verdict"], {}),
+            "final_diff": r["final_diff"],
+            "approval_id": r["approval_id"],
+            "error_message": r["error_message"],
+            "created_at": r["created_at"].astimezone(timezone.utc).isoformat(),
+            "updated_at": r["updated_at"].astimezone(timezone.utc).isoformat(),
+        }
+
+    async def get_company_mission(self, mission_id: str) -> dict[str, Any] | None:
+        pool = self._require_pool()
+        async with pool.acquire() as conn:
+            r = await conn.fetchrow("SELECT * FROM company_missions WHERE id = $1", uuid.UUID(mission_id))
+        if not r:
+            return None
+        return self._row_to_mission_dict(r)
+
+    async def list_company_missions(self, limit: int = 20) -> list[dict[str, Any]]:
+        pool = self._require_pool()
+        async with pool.acquire() as conn:
+            rows = await conn.fetch("SELECT * FROM company_missions ORDER BY updated_at DESC LIMIT $1", limit)
+        return [self._row_to_mission_dict(r) for r in rows]
+
+    async def replace_company_tasks(self, mission_id: str, tasks: list[dict[str, Any]]) -> None:
+        pool = self._require_pool()
+        mid = uuid.UUID(mission_id)
+        async with pool.acquire() as conn:
+            async with conn.transaction():
+                await conn.execute("DELETE FROM company_tasks WHERE mission_id = $1", mid)
+                for t in tasks:
+                    await conn.execute(
+                        """
+                        INSERT INTO company_tasks (id, mission_id, title, target_files, depends_on, status, worker_slot, result_summary)
+                        VALUES ($1, $2, $3, $4::jsonb, $5::jsonb, $6, $7, $8)
+                        """,
+                        str(t["id"]),
+                        mid,
+                        str(t["title"])[:200],
+                        json.dumps(t.get("target_files") or [], ensure_ascii=False),
+                        json.dumps(t.get("depends_on") or [], ensure_ascii=False),
+                        str(t.get("status", "pending")),
+                        t.get("worker_slot"),
+                        str(t.get("result_summary", ""))[:2000],
+                    )
+
+    async def update_company_task(
+        self,
+        mission_id: str,
+        task_id: str,
+        status: str,
+        worker_slot: int | None = None,
+        result_summary: str | None = None,
+    ) -> None:
+        pool = self._require_pool()
+        async with pool.acquire() as conn:
+            await conn.execute(
+                """
+                UPDATE company_tasks
+                SET status = $3,
+                    worker_slot = COALESCE($4, worker_slot),
+                    result_summary = COALESCE($5, result_summary)
+                WHERE mission_id = $1 AND id = $2
+                """,
+                uuid.UUID(mission_id),
+                task_id,
+                status,
+                worker_slot,
+                result_summary[:2000] if result_summary is not None else None,
+            )
+
+    async def get_company_tasks(self, mission_id: str) -> list[dict[str, Any]]:
+        pool = self._require_pool()
+        async with pool.acquire() as conn:
+            rows = await conn.fetch(
+                "SELECT id, title, target_files, depends_on, status, worker_slot, result_summary FROM company_tasks WHERE mission_id = $1",
+                uuid.UUID(mission_id),
+            )
+        return [
+            {
+                "id": r["id"],
+                "title": r["title"],
+                "target_files": self._decode_json_val(r["target_files"], []),
+                "depends_on": self._decode_json_val(r["depends_on"], []),
+                "status": r["status"],
+                "worker_slot": r["worker_slot"],
+                "result_summary": r["result_summary"],
+            }
+            for r in rows
+        ]
+
+    async def record_engineering_lesson(
+        self,
+        project_slug: str | None,
+        error_signature: str,
+        root_cause_tr: str,
+        fix_pattern_tr: str,
+    ) -> str:
+        """Persist a verified bugfix lesson into pgvector for future Architect/Coder runs."""
+        pool = self._require_pool()
+        vec = await self._embedder.embed(f"{error_signature}\n{root_cause_tr}")
+        row_id = uuid.uuid4()
+        async with pool.acquire() as conn:
+            existing = await conn.fetchrow(
+                """
+                SELECT id
+                FROM engineering_lessons
+                WHERE (1 - (embedding <=> $1)) >= 0.90
+                ORDER BY embedding <=> $1
+                LIMIT 1
+                """,
+                vec,
+            )
+            if existing:
+                await conn.execute(
+                    """
+                    UPDATE engineering_lessons
+                    SET hit_count = hit_count + 1,
+                        fix_pattern_tr = $2
+                    WHERE id = $1
+                    """,
+                    existing["id"],
+                    fix_pattern_tr[:1500],
+                )
+                return str(existing["id"])
+            await conn.execute(
+                """
+                INSERT INTO engineering_lessons (id, project_slug, error_signature, root_cause_tr, fix_pattern_tr, embedding)
+                VALUES ($1, $2, $3, $4, $5, $6)
+                """,
+                row_id,
+                project_slug,
+                error_signature[:400],
+                root_cause_tr[:1200],
+                fix_pattern_tr[:1500],
+                vec,
+            )
+        return str(row_id)
+
+    async def recall_engineering_lessons(
+        self,
+        query: str,
+        project_slug: str | None = None,
+        limit: int = 3,
+        min_similarity: float = 0.72,
+    ) -> list[dict[str, Any]]:
+        """Retrieve relevant historical engineering bugfix lessons."""
+        pool = self._require_pool()
+        vec = await self._embedder.embed(query)
+        async with pool.acquire() as conn:
+            rows = await conn.fetch(
+                """
+                SELECT project_slug, error_signature, root_cause_tr, fix_pattern_tr, hit_count,
+                       1 - (embedding <=> $1) AS sim
+                FROM engineering_lessons
+                WHERE ($2::text IS NULL OR project_slug = $2 OR project_slug IS NULL)
+                  AND (1 - (embedding <=> $1)) >= $3
+                ORDER BY embedding <=> $1
+                LIMIT $4
+                """,
+                vec,
+                project_slug,
+                float(min_similarity),
+                limit,
+            )
+        return [
+            {
+                "project_slug": r["project_slug"],
+                "error_signature": r["error_signature"],
+                "root_cause_tr": r["root_cause_tr"],
+                "fix_pattern_tr": r["fix_pattern_tr"],
+                "hit_count": int(r["hit_count"]),
+                "similarity": round(float(r["sim"]), 4),
+            }
+            for r in rows
+        ]

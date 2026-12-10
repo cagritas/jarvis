@@ -830,6 +830,14 @@
         const g = Number(pl.gear || 1);
         setVisualState(g >= 2 ? "gear2" : "gear2", g >= 2 ? `VİTES ${g} // DÜŞÜNÜYOR` : "ANALİZ EDİYOR");
         pulseEnergy(0.45);
+      } else if (et === "company.stage") {
+        const st = String(pl.stage || "");
+        const lbl = pl.label_tr || "ŞİRKET ÇALIŞIYOR";
+        if (st === "reviewing" || st === "qa_fixing") setVisualState("research", lbl);
+        else if (st === "merged") setVisualState("idle", lbl);
+        else if (st === "failed" || st === "rejected") setVisualState("approval", lbl);
+        else setVisualState("gear2", lbl);
+        pulseEnergy(0.72);
       } else if (et === "brain.thought_step") {
         pulseEnergy(0.42);
       } else if (et === "tool.started") {

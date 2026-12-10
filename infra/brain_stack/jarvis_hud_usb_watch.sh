@@ -4,7 +4,7 @@ set -euo pipefail
 export HOME="${HOME:-/home/cagri}"
 TOKEN_FILE="/opt/jarvis/.hud_token"
 APK_FILE="/opt/jarvis/android_hud/jarvis-hud.apk"
-TARGET_VERSION_CODE="2"
+TARGET_VERSION_CODE="3"
 SEEN_SERIALS=""
 
 ensure_reverse_for_serial() {
